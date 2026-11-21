@@ -94,6 +94,25 @@ Bramki (z korzenia, przez Turborepo): `pnpm typecheck`, `pnpm lint`, `pnpm test`
 | `pnpm --filter @events/contract test` | testy samego kontraktu |
 | `pnpm --filter @events/time test` | testy czasu lokalnego |
 | `pnpm --filter @events/repo test` | testy modelu Wydarzeń (przykładowe dane, złączenie we Wpisy programu) |
+| `pnpm test:e2e` / `pnpm test:visual` | testy e2e i regresja wizualna portalu (Playwright) — zob. niżej; nie wchodzą do bramek |
+
+## Testy e2e i regresja wizualna
+
+Playwright na buildzie produkcyjnym portalu na MSW (ADR-0012). Zegar serwera i przeglądarki stoi na środzie 18.11.2026, 08:00, więc przykładowe dane i zrzuty są za każdym razem takie same. Testy nie wychodzą do internetu (zdjęcia → płaska plansza, mapa zamaskowana). Zakres i decyzje: `docs/plans/stages/e2e-i-regresja-wizualna.md`.
+
+| Komenda (z korzenia) | Opis |
+| --- | --- |
+| `pnpm test:e2e` | testy przepływów (`apps/portal/e2e/flows`); sam buduje portal do `apps/portal/.next-e2e` i uruchamia go na porcie 3210 |
+| `pnpm test:visual` | regresja wizualna (`apps/portal/e2e/visual`); przeglądarka w Dockerze (obraz Playwrighta), bo wzorce to zrzuty z Linuksa — wymaga działającego Dockera |
+| `pnpm test:visual:update` | odświeża wzorce po zamierzonej zmianie wyglądu; zmienione PNG idą do tego samego commita |
+
+Pierwszy raz: `pnpm --filter @events/portal exec playwright install chromium` (przeglądarka dla `test:e2e`). Raport HTML po przebiegu: `pnpm --filter @events/portal exec playwright show-report e2e/.report`.
+
+- Serwer na 3210 już działa → Playwright go użyje zamiast budować (poza CI). Po zmianach w kodzie zatrzymaj go albo usuń `apps/portal/.next-e2e`.
+- `E2E_SKIP_BUILD=1` — uruchamia ostatni build e2e bez przebudowy.
+- Regresja wizualna jest zgrubna: pierwszy ekran, desktop i telefon, różnica do 1% pikseli przechodzi. Ma wyłapać rozsypany układ albo brak sekcji, nie przesunięcie o piksel.
+- Wersja `@playwright/test` jest przypięta; obraz w `.github/workflows/e2e.yml` musi mieć tę samą wersję.
+- CI: `.github/workflows/e2e.yml` (GitHub Actions) — e2e i zrzuty w tym samym obrazie Playwrighta; przy porażce raport jest artefaktem joba.
 
 ## Adresy do sprawdzenia
 

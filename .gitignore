@@ -46,5 +46,10 @@ next-env.d.ts
 .claude/loop*
 apps/portal/public/maplibre/
 
+# e2e: its own Next build, run results and the HTML report
+apps/portal/.next-e2e/
+apps/portal/e2e/.results/
+apps/portal/e2e/.report/
+
 # design-taste-frontend inspector output
 .taste-skill/

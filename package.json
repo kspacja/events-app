@@ -7,7 +7,10 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @events/portal test:e2e",
+    "test:visual": "pnpm --filter @events/portal test:visual",
+    "test:visual:update": "pnpm --filter @events/portal test:visual:update"
   },
   "devDependencies": {
     "turbo": "^2.11.7"

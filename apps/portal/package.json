@@ -12,6 +12,9 @@
     "postinstall": "node scripts/copy-maplibre-worker.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test --project=e2e",
+    "test:visual": "node e2e/support/visual-in-docker.mjs",
+    "test:visual:update": "node e2e/support/visual-in-docker.mjs --update-snapshots",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -37,6 +40,7 @@
   "devDependencies": {
     "@events/eslint-config": "workspace:*",
     "@events/typescript-config": "workspace:*",
+    "@playwright/test": "1.65.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",

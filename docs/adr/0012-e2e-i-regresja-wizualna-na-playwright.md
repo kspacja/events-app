@@ -1,0 +1,29 @@
+---
+status: proposed
+---
+
+# Testy e2e i regresja wizualna na Playwright, na MSW i z zamrożonym czasem
+
+Testy e2e i regresję wizualną portalu robimy jednym darmowym narzędziem: Playwright (`@playwright/test`) z wbudowanym `toHaveScreenshot`. Portal w testach to build produkcyjny na MSW (te same przykładowe dane co w dev), a zegar serwera i przeglądarki stoi na stałej chwili (środa 18.11.2026, 08:00), bo przykładowe dane są liczone od „dziś”. Wzorce zrzutów to zrzuty z Linuksa: lokalnie przeglądarka działa w oficjalnym obrazie Dockera Playwrighta, w CI cały job działa w tym samym obrazie.
+
+Powód: jedno narzędzie na oba rodzaje testów, bez kont i limitów zewnętrznych usług; porównanie zrzutów w repozytorium wystarcza, gdy pytanie brzmi „czy coś się nie wysypało”, a nie „czy przesunął się piksel”.
+
+- Regresja wizualna jest zgrubna: tylko pierwszy ekran strony, tolerancja koloru `threshold: 0.3`, różnica do 1% pikseli przechodzi; mapy są maskowane, zdjęcia z internetu zastąpione płaską planszą, animacje wyłączone.
+- Zegar serwera przesuwa preload `e2e/support/freeze-time.mjs` (`NODE_OPTIONS=--import`), bez zmian w kodzie aplikacji; przeglądarce — `page.clock`.
+- Build e2e idzie do osobnego katalogu (`.next-e2e`), żeby build z przesuniętym zegarem nigdy nie trafił do zwykłego `next start`.
+- Testy nie wychodzą do internetu: obrazy dostają planszę, reszta zewnętrznych żądań jest blokowana; każdy test kończy się sprawdzeniem, że w stronie nie poleciał żaden nieobsłużony błąd.
+
+## Considered Options
+
+- **Chromatic / Percy / Argos / Applitools** — odrzucone: płatne powyżej darmowego progu albo wymagają konta i wysyłania zrzutów na zewnątrz.
+- **BackstopJS / Lost Pixel (self-hosted)** — odrzucone: drugie narzędzie obok e2e, a Playwright robi to samo.
+- **Cypress** — odrzucony: regresja wizualna tylko przez wtyczki, słabsza obsługa wielu kart i kontekstów, wolniejszy w CI.
+- **Wzorce zrzutów osobno dla macOS i Linuksa** — odrzucone: dwa komplety do utrzymania, a macOS i tak różni się fontami od CI.
+- **Pełne strony zamiast pierwszego ekranu** — odrzucone na start: zmiana jednego słowa, która przełamie linię na telefonie, przesuwa całą stronę i daje kilka procent różnicy; obecność sekcji niżej sprawdzają testy e2e.
+
+## Consequences
+
+- Do `pnpm test:visual` na Macu potrzebny jest działający Docker; obraz ma ok. 2 GB.
+- Wersja `@playwright/test` jest przypięta dokładnie, a obraz w `.github/workflows/e2e.yml` musi mieć tę samą wersję — podnosimy je razem i odświeżamy wzorce.
+- Zamierzona zmiana wyglądu = `pnpm test:visual:update` w tym samym commicie; zmiana wzorców jest widoczna w diffie PR-a.
+- Testy e2e i wizualne nie wchodzą do bramek (`pnpm test`) — wymagają przeglądarki i builda; chodzą w CI na GitHub Actions.
