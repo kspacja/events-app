@@ -76,16 +76,23 @@ function SignedIn({ teacher }: { readonly teacher: TeacherAccount }) {
   return (
     <span className={styles.group}>
       <Notifications />
-      <Link href={ACCOUNT_PATH} className={styles.link} aria-current={pathname === ACCOUNT_PATH ? 'page' : undefined}>
+      {/* Only the icon: names can be long and would break the bar; the name is in the label and the tooltip */}
+      <Link
+        href={ACCOUNT_PATH}
+        className={`${styles.link} ${styles.icon}`}
+        aria-current={pathname === ACCOUNT_PATH ? 'page' : undefined}
+        title={teacher.name}
+      >
         <PersonIcon />
-        <span className={styles.text}>{teacher.name}</span>
-        <span className="visually-hidden">, {LABELS.myAccount}</span>
+        <span className="visually-hidden">
+          {LABELS.myAccount}: {teacher.name}
+        </span>
       </Link>
     </span>
   );
 }
 
-/** On the green bar: "Zaloguj się" opening the sign-in dialog, or the account's name with the notifications bell. */
+/** On the green bar: "Zaloguj się" opening the sign-in dialog, or the account icon with the notifications bell. */
 export function AccountLink() {
   const teacher = useTeacher();
   // Storage is unknown on the server: keep the place, show nothing yet

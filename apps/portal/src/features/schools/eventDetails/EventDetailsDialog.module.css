@@ -242,7 +242,8 @@
 }
 
 /* Outlined beside the filled contact button, as elsewhere in the portal */
-.more {
+.more,
+.save {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
@@ -257,13 +258,28 @@
   transition: border-color 150ms ease;
 }
 
-.more:hover {
+.more:hover,
+.save:hover {
   border-color: var(--color-accent);
   color: var(--color-text);
 }
 
+.save {
+  gap: var(--space-1-5);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.save[aria-pressed='true'] {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
 .close:focus-visible,
 .more:focus-visible,
+.save:focus-visible,
 .contact:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
@@ -308,5 +324,21 @@
     flex: 1;
     justify-content: center;
     min-height: 40px;
+  }
+
+  /* Three buttons do not fit a phone's width: saving keeps only the heart */
+  .save {
+    flex: none;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+  }
+
+  .saveLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

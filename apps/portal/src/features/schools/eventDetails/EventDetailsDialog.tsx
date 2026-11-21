@@ -8,6 +8,7 @@ import type { OccurrenceListing } from '@events/contract/listing';
 import { localDayOf } from '@events/time';
 import { formatDay, formatLocalTime } from '@/lib/format';
 import { eventPageHref, organizerHref } from '@/features/schoolSearch/searchHref';
+import { SaveButton } from '@/features/eventPage/components/SaveButton';
 import { ContactButton } from '@/features/teacher/components/ContactButton';
 import { hasStarted } from '../hasStarted';
 import { eventFacts, formatPrice } from './eventFacts';
@@ -122,7 +123,10 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
           {past ? (
             <p className={styles.past}>{LABELS.past}</p>
           ) : (
-            <ContactButton listing={listing} className={styles.contact} label={LABELS.contact} />
+            <>
+              <SaveButton eventId={event.id} title={event.title} className={styles.save} labelClassName={styles.saveLabel} />
+              <ContactButton listing={listing} className={styles.contact} label={LABELS.contact} />
+            </>
           )}
         </footer>
       </article>

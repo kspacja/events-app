@@ -35,7 +35,8 @@
   transition: background-color 150ms ease;
 }
 
-.bell {
+.bell,
+.icon {
   position: relative;
   padding: 0 var(--space-2);
 }
@@ -50,13 +51,6 @@
 .bell:focus-visible {
   outline: 2px solid var(--color-on-accent);
   outline-offset: 2px;
-}
-
-.text {
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .badge {

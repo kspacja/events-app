@@ -82,6 +82,18 @@ test.describe('Konto nauczyciela', () => {
     await expect(page.getByRole('region', { name: 'Zapisane' }).getByText(EVENT_TITLE)).toBeVisible();
   });
 
+  test('okno wydarzenia w miesiącu ma „Dodaj do zapisanych” w stopce', async ({ page }) => {
+    const details = () => page.getByRole('dialog', { name: EVENT_TITLE });
+    await page.goto(`${MONTH_URL}&wydarzenie=wro-school-museum-2026-11-18`);
+    await details().getByRole('button', { name: 'Dodaj do zapisanych' }).click();
+    await expect(page.getByRole('dialog', { name: 'Zaloguj się' })).toBeVisible();
+    await registerInDialog(page);
+
+    await page.goto(`${MONTH_URL}&wydarzenie=wro-school-museum-2026-11-18`);
+    await details().getByRole('button', { name: 'Dodaj do zapisanych' }).click();
+    await expect(details().getByRole('button', { name: 'Zapisane' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('wiadomość do Organizatora zakłada rozmowę, a jego odpowiedź trafia do powiadomień pod dzwonkiem', async ({ page }) => {
     await registerFromBar(page);
     await page.goto(EVENT_URL);

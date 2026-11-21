@@ -27,8 +27,9 @@
 
 .close {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  /* Level with the title: the dialog's cards have 20–24px padding */
+  top: var(--space-4);
+  right: var(--space-4);
   display: inline-flex;
   align-items: center;
   justify-content: center;

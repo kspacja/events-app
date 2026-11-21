@@ -50,20 +50,19 @@ export function NotificationsList({ notifications, titleId, onOpen }: Notificati
   const unread = notifications.filter((item) => !item.read);
   return (
     <>
-      <div className={styles.panelHeader}>
-        <h2 id={titleId} className={styles.panelTitle}>
-          {LABELS.notifications}
-        </h2>
-        {unread.length > 0 ? (
-          <button
-            type="button"
-            className={styles.textButton}
-            onClick={() => updateTeacherData((data) => markNotificationsRead(data, unread.map(({ id }) => id)))}
-          >
-            {LABELS.markAllRead}
-          </button>
-        ) : null}
-      </div>
+      <h2 id={titleId} className={styles.panelTitle}>
+        {LABELS.notifications}
+      </h2>
+      {/* Under the title: the dialog's close button keeps the top right corner */}
+      {unread.length > 0 ? (
+        <button
+          type="button"
+          className={`${styles.textButton} ${styles.end}`}
+          onClick={() => updateTeacherData((data) => markNotificationsRead(data, unread.map(({ id }) => id)))}
+        >
+          {LABELS.markAllRead}
+        </button>
+      ) : null}
       {notifications.length === 0 ? (
         <p className={styles.empty}>{LABELS.noNotifications}</p>
       ) : (
