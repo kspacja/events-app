@@ -52,6 +52,54 @@ function PinIcon() {
   );
 }
 
+interface ResultRowProps {
+  readonly listing: OccurrenceListing;
+  readonly today: CalendarDay;
+  readonly showOrganizer?: boolean;
+}
+
+/** One result's insides: the day, the time and venue, the title with organizer and price, and a chevron. */
+export function ResultRowContent({ listing, today, showOrganizer = true }: ResultRowProps) {
+  const { startsAt, event, venue, price } = listing;
+  const day = eventDayOf(startsAt);
+  const sub = [showOrganizer ? event.organizer?.name : null, price ? formatPrice(price) : null].filter(Boolean);
+  return (
+    <>
+      <span className={styles.date} data-today={day === today || undefined}>
+        <span className={styles.weekday} aria-hidden="true">
+          {DAY_SHORT_NAMES[weekdayIndex(day)]}
+        </span>
+        <span className={styles.dayNumber} aria-hidden="true">
+          {formatDay(day, 'dd')}
+        </span>
+        <span className="visually-hidden">{formatDay(day, 'EEEE, d MMMM')}</span>
+      </span>
+      <span className={styles.meta}>
+        <span className={styles.metaLine}>
+          <ClockIcon />
+          <span className={styles.time}>{formatLocalTime(startsAt)}</span>
+        </span>
+        <span className={styles.metaLine}>
+          <PinIcon />
+          <span className={styles.venue}>
+            {venue.name}, {venue.city}
+          </span>
+        </span>
+      </span>
+      <span className={styles.main}>
+        <span className={styles.title}>{event.title}</span>
+        {sub.length > 0 ? <span className={styles.sub}>{sub.join(' · ')}</span> : null}
+      </span>
+      <svg className={styles.chevron} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    </>
+  );
+}
+
+/** The row's look, for a row that is a link rather than a button (the teacher's conversation). */
+export const resultRowClassName = styles.row;
+
 /** Search results as one card per occurrence, under a heading per month; a row opens the event's details. */
 export function ResultsList({ listings, today, now, showOrganizer = true }: ResultsListProps) {
   return (
@@ -63,9 +111,7 @@ export function ResultsList({ listings, today, now, showOrganizer = true }: Resu
           </h2>
           <ul className={styles.rows}>
             {group.listings.map((listing) => {
-              const { occurrenceId, startsAt, event, venue, price } = listing;
-              const day = eventDayOf(startsAt);
-              const sub = [showOrganizer ? event.organizer?.name : null, price ? formatPrice(price) : null].filter(Boolean);
+              const { occurrenceId, startsAt } = listing;
               return (
                 <li key={occurrenceId}>
                   <button
@@ -74,34 +120,7 @@ export function ResultsList({ listings, today, now, showOrganizer = true }: Resu
                     data-past={hasStarted(startsAt, now) || undefined}
                     onClick={() => openEventDetails(occurrenceId)}
                   >
-                    <span className={styles.date} data-today={day === today || undefined}>
-                      <span className={styles.weekday} aria-hidden="true">
-                        {DAY_SHORT_NAMES[weekdayIndex(day)]}
-                      </span>
-                      <span className={styles.dayNumber} aria-hidden="true">
-                        {formatDay(day, 'dd')}
-                      </span>
-                      <span className="visually-hidden">{formatDay(day, 'EEEE, d MMMM')}</span>
-                    </span>
-                    <span className={styles.meta}>
-                      <span className={styles.metaLine}>
-                        <ClockIcon />
-                        <span className={styles.time}>{formatLocalTime(startsAt)}</span>
-                      </span>
-                      <span className={styles.metaLine}>
-                        <PinIcon />
-                        <span className={styles.venue}>
-                          {venue.name}, {venue.city}
-                        </span>
-                      </span>
-                    </span>
-                    <span className={styles.main}>
-                      <span className={styles.title}>{event.title}</span>
-                      {sub.length > 0 ? <span className={styles.sub}>{sub.join(' · ')}</span> : null}
-                    </span>
-                    <svg className={styles.chevron} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <path d="m9 6 6 6-6 6" />
-                    </svg>
+                    <ResultRowContent listing={listing} today={today} showOrganizer={showOrganizer} />
                   </button>
                 </li>
               );

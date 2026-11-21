@@ -34,7 +34,7 @@ import styles from '@/features/eventPage/components/EventPage.module.css';
 import { eventChips, monogram } from '@/features/eventPage/eventChips';
 import { loadEventPage } from '@/features/eventPage/eventPageSource';
 import { durationLabel, EVENT_PAGE_LABELS as LABELS, participantsLabel } from '@/features/eventPage/labels';
-import { eventPageHref, keywordsHref, organizerHref, TERM_PARAM } from '@/features/schoolSearch/searchHref';
+import { keywordsHref, organizerHref, TERM_PARAM } from '@/features/schoolSearch/searchHref';
 import { formatPrice } from '@/features/schools/eventDetails/eventFacts';
 import { hasStarted } from '@/features/schools/hasStarted';
 import { formatClock, formatDay, formatLocalTime } from '@/lib/format';
@@ -173,7 +173,7 @@ export default async function EventPage({ params, searchParams }: PageProps<'/wy
               ) : (
                 <div className={styles.actions}>
                   <ContactButton listing={current} className={styles.contact} label={LABELS.contact} />
-                  <SaveButton eventId={event.id} title={event.title} returnTo={eventPageHref(event.id, current.occurrenceId)} />
+                  <SaveButton eventId={event.id} title={event.title} />
                 </div>
               )}
               {details?.contact ? (

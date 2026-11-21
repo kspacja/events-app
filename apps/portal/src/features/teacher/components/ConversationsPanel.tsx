@@ -3,7 +3,7 @@ import { localDayOf } from '@events/time';
 import { formatDay } from '@/lib/format';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { unreadCount, type Conversation } from '../teacherData';
-import { conversationHref } from './ContactButton';
+import { conversationHref } from '../paths';
 import styles from './Dashboard.module.css';
 
 /** The teacher's conversations, the one with the newest message first. */
@@ -28,7 +28,7 @@ export function ConversationsPanel({ conversations }: { readonly conversations: 
                       {conversation.organizer.name}
                       {unread ? <span className="visually-hidden"> ({LABELS.unreadMark})</span> : null}
                     </span>
-                    <span className={styles.itemText}>{conversation.eventTitle}</span>
+                    <span className={styles.itemText}>{conversation.listing.event.title}</span>
                     {last ? <span className={styles.itemText}>{last.from === 'teacher' ? `${LABELS.you}: ${last.text}` : last.text}</span> : null}
                   </span>
                   {last ? (

@@ -1,19 +1,20 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { fieldErrors, signInFormSchema, type FieldErrors } from '../forms';
 import { TEACHER_LABELS as LABELS } from '../labels';
-import { withReturn } from '../returnTo';
 import { requestSignIn } from '../teacherData';
 import { browserClock, changeTeacherData } from '../teacherStore';
-import { checkInboxHref } from './CheckInbox';
 import { Field } from './Field';
 import styles from './Account.module.css';
 
-export function SignInForm({ returnTo, email }: { readonly returnTo: string; readonly email?: string }) {
-  const router = useRouter();
+interface SignInFormProps {
+  readonly email?: string;
+  readonly onSent: (email: string) => void;
+  readonly onRegister: () => void;
+}
+
+export function SignInForm({ email, onSent, onRegister }: SignInFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -24,7 +25,7 @@ export function SignInForm({ returnTo, email }: { readonly returnTo: string; rea
       return;
     }
     changeTeacherData((data) => requestSignIn(data, parsed.data.email, browserClock));
-    router.push(checkInboxHref(parsed.data.email, returnTo));
+    onSent(parsed.data.email);
   }
 
   return (
@@ -35,9 +36,9 @@ export function SignInForm({ returnTo, email }: { readonly returnTo: string; rea
       </button>
       <p className={styles.switch}>
         {LABELS.noAccount}{' '}
-        <Link href={withReturn('/rejestracja', returnTo)} className={styles.link}>
+        <button type="button" className={styles.linkButton} onClick={onRegister}>
           {LABELS.register}
-        </Link>
+        </button>
       </p>
     </form>
   );

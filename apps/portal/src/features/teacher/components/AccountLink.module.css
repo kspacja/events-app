@@ -1,4 +1,12 @@
+.group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .link,
+.bell,
 .placeholder {
   display: inline-flex;
   flex: none;
@@ -14,25 +22,47 @@
   padding: 0;
 }
 
-.link {
+.link,
+.bell {
+  border: 0;
+  background: transparent;
   color: var(--color-on-accent);
+  font: inherit;
   font-size: var(--text-md);
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color 150ms ease;
 }
 
-.link:hover {
+.bell {
+  position: relative;
+  padding: 0 var(--space-2);
+}
+
+.link:hover,
+.bell:hover {
   background: color-mix(in srgb, var(--color-on-accent) 14%, transparent);
   color: var(--color-on-accent);
 }
 
-.link:focus-visible {
+.link:focus-visible,
+.bell:focus-visible {
   outline: 2px solid var(--color-on-accent);
   outline-offset: 2px;
 }
 
+.text {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .badge {
+  position: absolute;
+  top: 0;
+  right: -2px;
   min-width: 18px;
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
@@ -44,7 +74,7 @@
   text-align: center;
 }
 
-/* On a phone only the icon (and the badge) stays, as with the search */
+/* On a phone only the icons (and the badge) stay, as with the search */
 @media (max-width: 768px) {
   .text {
     position: absolute;

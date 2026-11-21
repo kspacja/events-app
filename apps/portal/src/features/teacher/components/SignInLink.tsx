@@ -7,7 +7,7 @@ import { localityIdSchema } from '@events/contract/localities';
 import { DEFAULT_RADIUS_KM } from '@/features/locality/place';
 import { rememberPlace } from '@/features/locality/placeCookies';
 import { TEACHER_LABELS as LABELS } from '../labels';
-import { withReturn } from '../returnTo';
+import { ACCOUNT_PATH, SIGN_IN_PATH } from '../paths';
 import { consumeSignInLink, signedIn, type TeacherAccount } from '../teacherData';
 import { browserClock, updateTeacherData, useTeacherData } from '../teacherStore';
 import styles from './Account.module.css';
@@ -18,8 +18,8 @@ export function placeCalendarAtSchool(account: TeacherAccount) {
   if (id.success) rememberPlace({ localityId: id.data, radiusKm: DEFAULT_RADIUS_KM });
 }
 
-/** The page the e-mail link opens: signs in once, then goes back where the teacher came from. */
-export function SignInLink({ token, returnTo }: { readonly token: string; readonly returnTo: string }) {
+/** The page the e-mail link opens: signs in once, then goes to the account page. */
+export function SignInLink({ token }: { readonly token: string }) {
   const router = useRouter();
   const data = useTeacherData();
   const teacher = data ? signedIn(data) : null;
@@ -35,8 +35,8 @@ export function SignInLink({ token, returnTo }: { readonly token: string; readon
     if (!teacher || left.current) return;
     left.current = true;
     placeCalendarAtSchool(teacher);
-    router.replace(returnTo);
-  }, [teacher, returnTo, router]);
+    router.replace(ACCOUNT_PATH);
+  }, [teacher, router]);
 
   if (pending || teacher) {
     return (
@@ -52,7 +52,7 @@ export function SignInLink({ token, returnTo }: { readonly token: string; readon
     <>
       <h1 className={styles.title}>{LABELS.badLinkTitle}</h1>
       <p className={styles.lead}>{LABELS.badLinkLead}</p>
-      <Link href={withReturn('/logowanie', returnTo)} className={styles.primary}>
+      <Link href={SIGN_IN_PATH} className={styles.primary}>
         {LABELS.newLink}
       </Link>
     </>

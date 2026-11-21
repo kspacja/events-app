@@ -6,9 +6,15 @@
 }
 
 .about {
-  margin: 0;
-  color: var(--color-text-secondary);
-  line-height: 1.5;
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* A search result row, here a link to the event page */
+.event {
+  text-decoration: none;
 }
 
 .messages {

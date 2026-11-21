@@ -55,7 +55,3 @@ export function useNotifications(): { readonly account: TeacherAccount | null | 
   const notifications = useMemo(() => (account ? notificationsOf(account, events ?? []) : []), [account, events]);
   return { account, notifications };
 }
-
-export function useUnreadNotifications(): number {
-  return useNotifications().notifications.filter(({ read }) => !read).length;
-}

@@ -32,7 +32,7 @@ function account() {
   const saved = toggleSaved(signed, { eventId: 'concert', title: 'Koncert' }, clock);
   return startConversation(
     saved,
-    { eventId: 'concert', eventTitle: 'Koncert', occurrenceId: 'concert-1', startsAt: CONCERT.startsAt, organizer: { slug: null, name: 'Filharmonia' } },
+    { listing: CONCERT, organizer: { slug: null, name: 'Filharmonia' } },
     'Pytanie',
     clock,
   ).data;

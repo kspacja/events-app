@@ -1,28 +1,31 @@
 'use client';
 
+import Link from 'next/link';
 import type { CalendarDay } from '@events/time';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { signOut, type TeacherAccount } from '../teacherData';
 import { updateTeacherData } from '../teacherStore';
-import { useNotifications, useSavedNow } from '../useNotifications';
+import { useSavedNow } from '../useNotifications';
+import { CALENDAR_PATH } from '../paths';
 import { AboutPanel } from './AboutPanel';
 import { AccountGate } from './AccountGate';
 import { DashboardSkeleton } from './AccountSkeletons';
 import { ConversationsPanel } from './ConversationsPanel';
-import { NotificationsPanel } from './NotificationsPanel';
 import { SavedPanel } from './SavedPanel';
 import styles from './Account.module.css';
 import dashboard from './Dashboard.module.css';
 
 function Dashboard({ teacher, today, now }: { readonly teacher: TeacherAccount; readonly today: CalendarDay; readonly now: number }) {
   const saved = useSavedNow(teacher);
-  const { notifications } = useNotifications();
 
   return (
     <main className={styles.page}>
       <div className={styles.inner}>
         <header className={dashboard.header}>
-          <h1 className={styles.title}>{LABELS.greeting(teacher.name)}</h1>
+          <div>
+            <p className={dashboard.eyebrow}>{LABELS.yourAccount}</p>
+            <h1 className={styles.title}>{teacher.name}</h1>
+          </div>
           <button
             type="button"
             className={styles.secondary}
@@ -32,13 +35,23 @@ function Dashboard({ teacher, today, now }: { readonly teacher: TeacherAccount; 
             {LABELS.signOut}
           </button>
         </header>
+        <section className={dashboard.cta} aria-labelledby="cta">
+          <div>
+            <h2 id="cta" className={dashboard.ctaTitle}>
+              {LABELS.ctaTitle}
+            </h2>
+            <p className={dashboard.ctaLead}>{LABELS.ctaLead}</p>
+          </div>
+          <Link href={CALENDAR_PATH} className={dashboard.ctaButton}>
+            {LABELS.ctaButton}
+          </Link>
+        </section>
         <div className={dashboard.columns}>
           <div className={dashboard.stack}>
-            <NotificationsPanel notifications={notifications} />
             <SavedPanel saved={saved} today={today} now={now} />
+            <ConversationsPanel conversations={teacher.conversations} />
           </div>
           <div className={dashboard.stack}>
-            <ConversationsPanel conversations={teacher.conversations} />
             <AboutPanel teacher={teacher} />
           </div>
         </div>

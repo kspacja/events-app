@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { localDayOf } from '@events/time';
-import { eventPageHref, organizerHref } from '@/features/schoolSearch/searchHref';
+import { localDayOf, type CalendarDay } from '@events/time';
+import { ResultRowContent, resultRowClassName } from '@/features/schoolSearch/components/ResultsList';
+import { eventPageHref } from '@/features/schoolSearch/searchHref';
 import { formatDay, formatLocalTime } from '@/lib/format';
 import { fieldErrors, messageFormSchema, MESSAGE_MAX_LENGTH, type FieldErrors } from '../forms';
 import { TEACHER_LABELS as LABELS } from '../labels';
@@ -17,7 +18,7 @@ function sentLabel(sentAt: string): string {
 }
 
 /** One conversation: the event it is about, the messages oldest first and the reply box. */
-export function ConversationView({ conversation }: { readonly conversation: Conversation }) {
+export function ConversationView({ conversation, today }: { readonly conversation: Conversation; readonly today: CalendarDay }) {
   const fieldId = useId();
   const [errors, setErrors] = useState<FieldErrors>({});
   const unread = unreadCount(conversation);
@@ -40,26 +41,15 @@ export function ConversationView({ conversation }: { readonly conversation: Conv
     form.reset();
   }
 
-  const { organizer } = conversation;
+  const { organizer, listing } = conversation;
   return (
     <>
       <header className={view.header}>
         <h1 className={styles.title}>{LABELS.conversationTitle(organizer.name)}</h1>
-        <p className={view.about}>
-          {LABELS.contactAbout}{' '}
-          <Link href={eventPageHref(conversation.eventId, conversation.occurrenceId ?? undefined)} className={styles.link}>
-            {conversation.eventTitle}
-          </Link>
-          {conversation.startsAt ? <span> · {LABELS.termOf(sentLabel(conversation.startsAt))}</span> : null}
-          {organizer.slug ? (
-            <>
-              {' · '}
-              <Link href={organizerHref(organizer.slug)} className={styles.link}>
-                {organizer.name}
-              </Link>
-            </>
-          ) : null}
-        </p>
+        <p className={view.about}>{LABELS.contactAbout}</p>
+        <Link href={eventPageHref(listing.event.id, listing.occurrenceId)} className={`${resultRowClassName} ${view.event}`}>
+          <ResultRowContent listing={listing} today={today} />
+        </Link>
       </header>
 
       <ol className={view.messages} aria-label={LABELS.messages}>

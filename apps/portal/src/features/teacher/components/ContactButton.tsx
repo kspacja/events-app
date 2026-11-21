@@ -8,15 +8,12 @@ import { localDayOf } from '@events/time';
 import { formatDay, formatLocalTime } from '@/lib/format';
 import { fieldErrors, messageFormSchema, MESSAGE_MAX_LENGTH, type FieldErrors } from '../forms';
 import { TEACHER_LABELS as LABELS } from '../labels';
-import { withReturn } from '../returnTo';
-import { sendMessage, startConversation } from '../teacherData';
+import { openSignIn } from '../openSignIn';
+import { conversationHref } from '../paths';
+import { conversationAbout, sendMessage, startConversation } from '../teacherData';
 import { browserClock, changeTeacherData, useTeacher } from '../teacherStore';
 import styles from './Account.module.css';
 import dialogStyles from './ContactButton.module.css';
-
-export function conversationHref(id: string): string {
-  return `/konto/wiadomosci/${id}`;
-}
 
 /** The organizer as the teacher sees them; an event without one is written to its venue. */
 export function organizerOf(listing: OccurrenceListing) {
@@ -36,7 +33,7 @@ export function ContactButton({ listing, className, label }: { readonly listing:
   function open() {
     if (teacher === undefined) return;
     if (!teacher) {
-      router.push(withReturn('/logowanie', `${window.location.pathname}${window.location.search}`));
+      openSignIn();
       return;
     }
     setErrors({});
@@ -52,14 +49,9 @@ export function ContactButton({ listing, className, label }: { readonly listing:
     }
     // One conversation per event: a second question goes on in the same one
     const { id } = changeTeacherData((data) => {
-      const existing = teacher?.conversations.find(({ eventId }) => eventId === event.id);
+      const existing = conversationAbout(teacher ?? null, event.id);
       if (existing) return { data: sendMessage(data, existing.id, parsed.data.text, browserClock), id: existing.id };
-      return startConversation(
-        data,
-        { eventId: event.id, eventTitle: event.title, occurrenceId: listing.occurrenceId, startsAt, organizer },
-        parsed.data.text,
-        browserClock,
-      );
+      return startConversation(data, { listing, organizer }, parsed.data.text, browserClock);
     });
     ref.current?.close();
     router.push(conversationHref(id));

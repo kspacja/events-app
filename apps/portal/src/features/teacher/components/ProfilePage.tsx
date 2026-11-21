@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { TEACHER_LABELS as LABELS } from '../labels';
-import { ACCOUNT_PATH } from '../returnTo';
+import { ACCOUNT_PATH } from '../paths';
 import { AccountGate } from './AccountGate';
 import { ProfileSkeleton } from './AccountSkeletons';
 import { ProfileForm } from './ProfileForm';

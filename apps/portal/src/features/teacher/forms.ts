@@ -5,7 +5,7 @@ const email = z.email({ error: 'Podaj poprawny adres e-mail.' }).transform((valu
 export const signInFormSchema = z.object({ email });
 
 export const registrationFormSchema = z.object({
-  name: z.string().trim().min(1, { error: 'Podaj imię i nazwisko.' }).max(120, { error: 'Najwyżej 120 znaków.' }),
+  name: z.string().trim().min(1, { error: 'Podaj nazwę.' }).max(120, { error: 'Najwyżej 120 znaków.' }),
   email,
 });
 

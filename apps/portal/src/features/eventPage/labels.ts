@@ -26,7 +26,7 @@ export const EVENT_PAGE_LABELS = {
   location: 'Lokalizacja',
   lines: 'Koło nas zatrzymują się:',
   directions: 'Wyznacz trasę w Google Maps',
-  directionsFromSchool: 'Wyznacz trasę ze szkoły w Google Maps',
+  directionsFromAddress: 'Wyznacz trasę z Twojego adresu w Google Maps',
   yourLine: 'Twoja linia',
   yourLines: (lines: readonly string[]) => `Dojedziesz swoją linią: ${lines.join(', ')}.`,
   newTab: '(otwiera się w nowej karcie)',

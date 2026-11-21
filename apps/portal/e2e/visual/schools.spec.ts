@@ -91,14 +91,17 @@ test.describe('Dla szkół — wygląd', () => {
 test.describe('Konto nauczyciela — wygląd', () => {
   const EVENT_URL = '/wydarzenie/wro-school-museum?termin=wro-school-museum-2026-11-18';
 
-  /** Registers through the demo e-mail link, saves the event and writes to its organizer, so the account has content. */
+  /** Registers in the dialog through the demo e-mail link, saves the event and writes to its organizer, so the account has content. */
   async function teacherWithContent(page: Page) {
-    await page.goto('/rejestracja');
-    await page.getByLabel('Imię i nazwisko').fill('Anna Nowak');
-    await page.getByLabel('E-mail').fill('anna@szkola.example.pl');
-    await page.getByRole('button', { name: 'Załóż konto' }).click();
+    await page.goto(MONTH_URL);
+    await page.getByRole('button', { name: 'Zaloguj się' }).click();
+    await page.getByRole('dialog', { name: 'Zaloguj się' }).getByRole('button', { name: 'Załóż konto' }).click();
+    const register = page.getByRole('dialog', { name: 'Załóż konto' });
+    await register.getByLabel('Nazwa').fill('Szkoła Podstawowa nr 5');
+    await register.getByLabel('E-mail').fill('sp5@szkola.example.pl');
+    await register.getByRole('button', { name: 'Załóż konto' }).click();
     await page.getByRole('link', { name: 'Otwórz link z e-maila' }).click();
-    await expect(page.getByRole('heading', { name: 'Dzień dobry, Anna Nowak', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Szkoła Podstawowa nr 5', level: 1 })).toBeVisible();
     await page.goto(EVENT_URL);
     await page.getByRole('button', { name: 'Dodaj do zapisanych' }).click();
     await page.getByRole('button', { name: 'Skontaktuj się' }).click();
@@ -107,16 +110,19 @@ test.describe('Konto nauczyciela — wygląd', () => {
     await expect(page.getByRole('heading', { name: 'Rozmowa z: Muzeum Sztuki Dawnej', level: 1 })).toBeVisible();
   }
 
-  test('logowanie', async ({ page }) => {
-    await page.goto('/logowanie');
-    await expect(page.getByRole('heading', { name: 'Zaloguj się', level: 1 })).toBeVisible();
-    await snapshot(page, 'sign-in');
+  test('okno logowania', async ({ page }) => {
+    await page.goto(MONTH_URL);
+    await page.getByRole('button', { name: 'Zaloguj się' }).click();
+    await expect(page.getByRole('dialog', { name: 'Zaloguj się' })).toBeVisible();
+    await snapshot(page, 'sign-in-dialog', { fullPage: false });
   });
 
-  test('rejestracja', async ({ page }) => {
-    await page.goto('/rejestracja');
-    await expect(page.getByRole('heading', { name: 'Załóż konto nauczyciela', level: 1 })).toBeVisible();
-    await snapshot(page, 'register');
+  test('okno rejestracji', async ({ page }) => {
+    await page.goto(MONTH_URL);
+    await page.getByRole('button', { name: 'Zaloguj się' }).click();
+    await page.getByRole('dialog', { name: 'Zaloguj się' }).getByRole('button', { name: 'Załóż konto' }).click();
+    await expect(page.getByRole('dialog', { name: 'Załóż konto' })).toBeVisible();
+    await snapshot(page, 'register-dialog', { fullPage: false });
   });
 
   test('rozmowa z Organizatorem', async ({ page }) => {
@@ -129,6 +135,14 @@ test.describe('Konto nauczyciela — wygląd', () => {
     await page.getByRole('link', { name: 'Wróć do konta' }).click();
     await expect(page.getByRole('region', { name: 'Zapisane' }).getByText('Lekcja muzealna: sztuka średniowiecza')).toBeVisible();
     await snapshot(page, 'account');
+  });
+
+  test('okno powiadomień', async ({ page }) => {
+    await teacherWithContent(page);
+    await page.getByRole('link', { name: 'Wróć do konta' }).click();
+    await page.getByRole('button', { name: 'Powiadomienia' }).click();
+    await expect(page.getByRole('dialog', { name: 'Powiadomienia' })).toBeVisible();
+    await snapshot(page, 'notifications-dialog', { fullPage: false });
   });
 
   test('edycja profilu', async ({ page }) => {

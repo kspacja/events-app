@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import type { CalendarDay } from '@events/time';
 import { TEACHER_LABELS as LABELS } from '../labels';
-import { ACCOUNT_PATH } from '../returnTo';
+import { ACCOUNT_PATH } from '../paths';
 import { AccountGate } from './AccountGate';
 import { ConversationSkeleton } from './AccountSkeletons';
 import { ConversationView } from './ConversationView';
 import styles from './Account.module.css';
 
-export function ConversationPage({ id }: { readonly id: string }) {
+export function ConversationPage({ id, today }: { readonly id: string; readonly today: CalendarDay }) {
   return (
     <AccountGate skeleton={<ConversationSkeleton />}>
       {(account) => {
@@ -20,7 +21,7 @@ export function ConversationPage({ id }: { readonly id: string }) {
                 ← {LABELS.backToAccount}
               </Link>
               {conversation ? (
-                <ConversationView conversation={conversation} />
+                <ConversationView conversation={conversation} today={today} />
               ) : (
                 <>
                   <h1 className={styles.title}>{LABELS.messages}</h1>

@@ -43,23 +43,24 @@ function Panel({ rows, height }: { readonly rows: number; readonly height: numbe
   );
 }
 
-/** The account page while it loads: notifications and saved events on the left, conversations and "O mnie" on the right. */
+/** The account page while it loads: the name, the calendar call, saved events and conversations on the left, "O mnie" on the right. */
 export function DashboardSkeleton() {
   return (
     <main className={styles.page} aria-busy="true">
       <Status />
       <div className={styles.inner}>
         <div className={dashboard.skeletonHeader}>
-          <Skeleton width="50%" height={36} />
+          <Skeleton width={100} height={14} />
+          <Skeleton width="45%" height={32} />
         </div>
+        <Skeleton height={96} radius="var(--radius-2xl)" className={dashboard.skeletonBottom} />
         <div className={dashboard.columns}>
           <div className={dashboard.stack}>
-            <Panel rows={3} height={56} />
-            <Panel rows={3} height={96} />
+            <Panel rows={2} height={96} />
+            <Panel rows={2} height={64} />
           </div>
           <div className={dashboard.stack}>
-            <Panel rows={2} height={64} />
-            <Panel rows={2} height={20} />
+            <Panel rows={4} height={20} />
           </div>
         </div>
       </div>
@@ -67,7 +68,7 @@ export function DashboardSkeleton() {
   );
 }
 
-/** The profile form while it loads. */
+/** The profile while it loads: the account's data, the address and lines, and deleting the account. */
 export function ProfileSkeleton() {
   return (
     <main className={styles.page} aria-busy="true">
@@ -77,15 +78,11 @@ export function ProfileSkeleton() {
         <div className={dashboard.skeletonHeader}>
           <Skeleton width="50%" height={36} />
         </div>
-        <div className={dashboard.panel}>
-          <Skeleton height={68} radius="var(--radius-lg)" />
-          <Skeleton height={40} />
-          <Skeleton height={68} radius="var(--radius-lg)" />
-          <Skeleton height={68} radius="var(--radius-lg)" />
-          <Skeleton height={68} radius="var(--radius-lg)" />
-          <Skeleton width={160} height={44} radius="var(--radius-lg)" />
+        <div className={dashboard.stack}>
+          <Panel rows={2} height={68} />
+          <Panel rows={3} height={68} />
+          <Panel rows={1} height={44} />
         </div>
-        <Skeleton height={120} radius="var(--radius-2xl)" className={dashboard.skeletonGap} />
       </div>
     </main>
   );

@@ -1,0 +1,59 @@
+.dialog {
+  box-sizing: border-box;
+  width: min(480px, 92vw);
+  max-height: 90dvh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: transparent;
+  box-shadow: var(--shadow-edge);
+  color: var(--color-text);
+}
+
+.wide {
+  width: min(600px, 92vw);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.body {
+  position: relative;
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-2xl);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-ground);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 1px;
+}
+
+/* Room for the close button beside the title */
+.body h2:first-of-type {
+  padding-right: var(--space-8);
+}

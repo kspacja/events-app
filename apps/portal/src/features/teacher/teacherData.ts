@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { occurrenceListingSchema } from '@events/contract/listing';
 
 /**
  * The teacher's account on MSW (stage 3.12): everything lives in this browser's storage.
@@ -27,10 +28,8 @@ const messageSchema = z
 const conversationSchema = z
   .object({
     id: z.string(),
-    eventId: z.string(),
-    eventTitle: z.string(),
-    occurrenceId: z.string().nullable(),
-    startsAt: z.string().nullable(),
+    /** The occurrence as it was when the first message went (prototype; on the server, its id). */
+    listing: occurrenceListingSchema,
     organizer: z.object({ slug: z.string().nullable(), name: z.string() }).readonly(),
     messages: z.array(messageSchema).readonly(),
     /** The teacher has seen every message sent up to this moment. */
@@ -152,8 +151,8 @@ export function toggleSaved(data: TeacherData, event: { eventId: string; title: 
 }
 
 /** Prototype: the organizer's automatic answer, until the Studio lets organizers write back. */
-export function sampleReply(conversation: Pick<Conversation, 'eventTitle' | 'organizer'>): string {
-  return `Dzień dobry, dziękujemy za wiadomość w sprawie „${conversation.eventTitle}”. Odpowiemy najpóźniej w ciągu dwóch dni roboczych.\n\n${conversation.organizer.name}`;
+export function sampleReply(conversation: Pick<Conversation, 'listing' | 'organizer'>): string {
+  return `Dzień dobry, dziękujemy za wiadomość w sprawie „${conversation.listing.event.title}”. Odpowiemy najpóźniej w ciągu dwóch dni roboczych.\n\n${conversation.organizer.name}`;
 }
 
 function withMessage(conversation: Conversation, text: string, clock: Clock): Conversation {
@@ -163,7 +162,11 @@ function withMessage(conversation: Conversation, text: string, clock: Clock): Co
   return { ...conversation, messages: [...conversation.messages, mine, reply], readAt: mine.sentAt };
 }
 
-export type ConversationStart = Omit<Conversation, 'id' | 'messages' | 'readAt'>;
+export type ConversationStart = Pick<Conversation, 'listing' | 'organizer'>;
+
+export function conversationAbout(account: TeacherAccount | null, eventId: string): Conversation | undefined {
+  return account?.conversations.find(({ listing }) => listing.event.id === eventId);
+}
 
 /** A new conversation about the event, with the first message; returns its id. */
 export function startConversation(data: TeacherData, start: ConversationStart, text: string, clock: Clock) {

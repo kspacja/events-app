@@ -13,7 +13,7 @@ Odbiorca bez konta, rozpoznawany po urządzeniu; może dawać Reakcje, które pr
 _Avoid_: anonim, niezalogowany użytkownik
 
 **Nauczyciel** (`Teacher`):
-Osoba szukająca wydarzeń dla swojej klasy na stronach dla szkół; ma konto Nauczyciela (nazwa i e-mail, logowanie linkiem z e-maila), zapisuje Wydarzenia i pisze do Organizatorów. Konto oddzielne od konta Odbiorcy.
+Ktoś, kto szuka wydarzeń dla grupy dzieci na stronach dla szkół — nauczyciel, szkoła, placówka oświatowa albo fundacja; ma konto Nauczyciela (nazwa i e-mail, logowanie linkiem z e-maila), zapisuje Wydarzenia i pisze do Organizatorów. Konto oddzielne od konta Odbiorcy.
 _Avoid_: użytkownik, szkoła, klient
 
 **Wątek** (`Conversation`):

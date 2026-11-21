@@ -8,10 +8,10 @@ import { TEACHER_LABELS as LABELS } from '../labels';
 import type { TeacherNotification } from '../notifications';
 import { markNotificationsRead } from '../teacherData';
 import { updateTeacherData } from '../teacherStore';
-import { conversationHref } from './ContactButton';
+import { conversationHref } from '../paths';
 import styles from './Dashboard.module.css';
 
-const SHOWN = 8;
+const SHOWN = 20;
 
 function whenLabel(iso: string): string {
   return `${formatDay(localDayOf(iso), 'd MMM')}, ${formatLocalTime(iso)}`;
@@ -38,13 +38,20 @@ function read(id: string) {
   updateTeacherData((data) => markNotificationsRead(data, [id]));
 }
 
+interface NotificationsListProps {
+  readonly notifications: readonly TeacherNotification[];
+  readonly titleId: string;
+  /** Opening a notification leaves the dialog. */
+  readonly onOpen: () => void;
+}
+
 /** Organizer answers and availability changes in saved events, newest first; opening one marks it read. */
-export function NotificationsPanel({ notifications }: { readonly notifications: readonly TeacherNotification[] }) {
+export function NotificationsList({ notifications, titleId, onOpen }: NotificationsListProps) {
   const unread = notifications.filter((item) => !item.read);
   return (
-    <section className={styles.panel} aria-labelledby="notifications">
+    <>
       <div className={styles.panelHeader}>
-        <h2 id="notifications" className={styles.panelTitle}>
+        <h2 id={titleId} className={styles.panelTitle}>
           {LABELS.notifications}
         </h2>
         {unread.length > 0 ? (
@@ -67,7 +74,10 @@ export function NotificationsPanel({ notifications }: { readonly notifications: 
                 href={item.kind === 'message' ? conversationHref(item.conversationId) : eventPageHref(item.eventId, item.occurrenceId)}
                 className={styles.item}
                 data-unread={item.read ? undefined : true}
-                onClick={() => read(item.id)}
+                onClick={() => {
+                  read(item.id);
+                  onOpen();
+                }}
               >
                 <Icon kind={item.kind} />
                 <span className={styles.itemBody}>
@@ -88,6 +98,6 @@ export function NotificationsPanel({ notifications }: { readonly notifications: 
           ))}
         </ul>
       )}
-    </section>
+    </>
   );
 }

@@ -33,7 +33,7 @@ export function notificationsOf(account: TeacherAccount, saved: readonly SavedEv
         kind: 'message' as const,
         id,
         at: answer.sentAt,
-        eventTitle: conversation.eventTitle,
+        eventTitle: conversation.listing.event.title,
         conversationId: conversation.id,
         organizerName: conversation.organizer.name,
         read: seen.has(id) || unreadCount(conversation) === 0,

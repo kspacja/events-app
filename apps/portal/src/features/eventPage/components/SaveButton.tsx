@@ -1,7 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { withReturn } from '@/features/teacher/returnTo';
+import { openSignIn } from '@/features/teacher/openSignIn';
 import { isSaved, toggleSaved } from '@/features/teacher/teacherData';
 import { browserClock, updateTeacherData, useTeacher } from '@/features/teacher/teacherStore';
 import { EVENT_PAGE_LABELS as LABELS } from '../labels';
@@ -10,19 +9,16 @@ import styles from './EventPage.module.css';
 interface SaveButtonProps {
   readonly eventId: string;
   readonly title: string;
-  /** This page, to come back to after signing in. */
-  readonly returnTo: string;
 }
 
-/** Saves the whole event on the teacher's account; without one, leads to signing in first (stage 3.12). */
-export function SaveButton({ eventId, title, returnTo }: SaveButtonProps) {
-  const router = useRouter();
+/** Saves the whole event on the teacher's account; without one, opens signing in first (stage 3.12). */
+export function SaveButton({ eventId, title }: SaveButtonProps) {
   const teacher = useTeacher();
   const saved = isSaved(teacher ?? null, eventId);
 
   function toggle() {
     if (teacher === undefined) return;
-    if (!teacher) router.push(withReturn('/logowanie', returnTo));
+    if (!teacher) openSignIn();
     else updateTeacherData((data) => toggleSaved(data, { eventId, title }, browserClock));
   }
 

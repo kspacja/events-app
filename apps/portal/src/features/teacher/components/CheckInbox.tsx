@@ -2,25 +2,21 @@
 
 import Link from 'next/link';
 import { TEACHER_LABELS as LABELS } from '../labels';
-import { RETURN_PARAM, withReturn } from '../returnTo';
+import { signInLinkHref } from '../paths';
 import { normalEmail } from '../teacherData';
 import { useTeacherData } from '../teacherStore';
 import styles from './Account.module.css';
 
-export function checkInboxHref(email: string, returnTo: string): string {
-  const params = new URLSearchParams({ email });
-  if (returnTo !== '/konto') params.set(RETURN_PARAM, returnTo);
-  return `/sprawdz-skrzynke?${params}`;
+interface CheckInboxProps {
+  readonly email: string;
+  readonly onOtherEmail: () => void;
+  readonly onRegister: () => void;
+  /** The demo link leaves the dialog behind. */
+  readonly onLeave?: () => void;
 }
 
-export function signInLinkHref(token: string, returnTo: string): string {
-  const params = new URLSearchParams({ token });
-  if (returnTo !== '/konto') params.set(RETURN_PARAM, returnTo);
-  return `/logowanie/link?${params}`;
-}
-
-/** Prototype: stands in for the e-mail, with the newest live link for this address. */
-function DemoInbox({ email, returnTo }: { readonly email: string; readonly returnTo: string }) {
+/** Prototype: stands in for the e-mail, with the newest link for this address. */
+function DemoInbox({ email, onRegister, onLeave }: Omit<CheckInboxProps, 'onOtherEmail'>) {
   const data = useTeacherData();
   if (!data) return null;
   const key = normalEmail(email);
@@ -32,29 +28,29 @@ function DemoInbox({ email, returnTo }: { readonly email: string; readonly retur
     <aside className={styles.demo} aria-label={LABELS.demoTitle}>
       <p className={styles.demoTitle}>{LABELS.demoTitle}</p>
       {token ? (
-        <Link href={signInLinkHref(token, returnTo)} className={styles.primary}>
+        <Link href={signInLinkHref(token)} className={styles.primary} onClick={onLeave}>
           {LABELS.demoLink}
         </Link>
       ) : (
         <>
           <p>{LABELS.demoNoAccount}</p>
-          <Link href={withReturn('/rejestracja', returnTo)} className={styles.link}>
+          <button type="button" className={styles.linkButton} onClick={onRegister}>
             {LABELS.register}
-          </Link>
+          </button>
         </>
       )}
     </aside>
   );
 }
 
-export function CheckInbox({ email, returnTo }: { readonly email: string; readonly returnTo: string }) {
+export function CheckInbox({ email, onOtherEmail, onRegister, onLeave }: CheckInboxProps) {
   return (
     <>
       <p className={styles.lead}>{LABELS.checkInboxLead(email)}</p>
-      <DemoInbox email={email} returnTo={returnTo} />
-      <Link href={withReturn('/logowanie', returnTo)} className={styles.link}>
+      <DemoInbox email={email} onRegister={onRegister} onLeave={onLeave} />
+      <button type="button" className={styles.linkButton} onClick={onOtherEmail}>
         {LABELS.otherEmail}
-      </Link>
+      </button>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { occurrenceListingSchema } from '@events/contract/listing';
 import {
   consumeSignInLink,
   deleteAccount,
@@ -26,13 +27,17 @@ function signedInAs(email: string, clock: Clock): TeacherData {
   return consumeSignInLink(data, token ?? '', clock).data;
 }
 
-const EVENT = {
-  eventId: 'concert',
-  eventTitle: 'Koncert',
-  occurrenceId: 'concert-1',
-  startsAt: '2030-01-07T10:00:00+01:00',
-  organizer: { slug: 'filharmonia', name: 'Filharmonia' },
-};
+function listingOf(eventId: string) {
+  return occurrenceListingSchema.parse({
+    occurrenceId: `${eventId}-1`,
+    startsAt: '2030-01-07T10:00:00+01:00',
+    price: null,
+    event: { id: eventId, title: 'Koncert', categories: [{ slug: 'music', label: 'Muzyka' }], forSchools: true },
+    venue: { name: 'Sala', address: 'ul. Testowa 1', city: 'Wrocław', lat: 51, lng: 17 },
+  });
+}
+
+const EVENT = { listing: listingOf('concert'), organizer: { slug: 'filharmonia', name: 'Filharmonia' } };
 
 describe('signing in with an e-mail link', () => {
   it('registers, then signs in once with the link', () => {
@@ -96,7 +101,7 @@ describe('conversations', () => {
   it('moves the conversation with a new message to the top', () => {
     const clock = testClock();
     const first = startConversation(signedInAs('anna@szkola.pl', clock), EVENT, 'Pierwsza', clock);
-    const second = startConversation(first.data, { ...EVENT, eventId: 'farm' }, 'Druga', clock);
+    const second = startConversation(first.data, { ...EVENT, listing: listingOf('farm') }, 'Druga', clock);
     const replied = sendMessage(second.data, first.id, 'Jeszcze pytanie', clock);
     expect(signedIn(replied)?.conversations.map(({ id }) => id)).toEqual([first.id, second.id]);
   });
