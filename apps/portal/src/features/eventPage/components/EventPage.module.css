@@ -531,6 +531,17 @@
 }
 
 /* "Koło nas zatrzymują się:" and the lines as badges, wrapping under the label */
+.line[data-mine] {
+  outline: 2px solid var(--color-logo-dot);
+  outline-offset: 1px;
+}
+
+.yourLines {
+  margin: var(--space-1-5) 0 0;
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
 .linesLabel {
   display: block;
   margin-bottom: var(--space-1-5);

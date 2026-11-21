@@ -8,6 +8,7 @@ import type { OccurrenceListing } from '@events/contract/listing';
 import { localDayOf } from '@events/time';
 import { formatDay, formatLocalTime } from '@/lib/format';
 import { eventPageHref, organizerHref } from '@/features/schoolSearch/searchHref';
+import { ContactButton } from '@/features/teacher/components/ContactButton';
 import { hasStarted } from '../hasStarted';
 import { eventFacts, formatPrice } from './eventFacts';
 import { closeEventDetails, dropEventParam, EVENT_PARAM } from './eventParam';
@@ -121,10 +122,7 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
           {past ? (
             <p className={styles.past}>{LABELS.past}</p>
           ) : (
-            // No action yet: chat or another way of contact comes later (stage 3.9); Clarity shows who clicks
-            <button type="button" className={styles.contact}>
-              {LABELS.contact}
-            </button>
+            <ContactButton listing={listing} className={styles.contact} label={LABELS.contact} />
           )}
         </footer>
       </article>

@@ -11,4 +11,8 @@ describe('directionsHref', () => {
     expect(url.searchParams.get('travelmode')).toBe('transit');
     expect(url.searchParams.has('origin')).toBe(false);
   });
+
+  it('starts at the given address', () => {
+    expect(new URL(directionsHref({ lat: 51, lng: 17 }, 'ul. Szkolna 5, Wrocław')).searchParams.get('origin')).toBe('ul. Szkolna 5, Wrocław');
+  });
 });

@@ -6,7 +6,7 @@ describe('safeReturnTo', () => {
     expect(safeReturnTo('/wydarzenie/concert?termin=1')).toBe('/wydarzenie/concert?termin=1');
   });
 
-  it.each([undefined, '', 'https://example.com', '//example.com', '/\\example.com'])('falls back to the account for %s', (value) => {
+  it.each([undefined, '', 'https://example.com', '//example.com', '/\\example.com', '/logowanie?powrot=%2Fkonto', '/logowanie/link'])('falls back to the account for %s', (value) => {
     expect(safeReturnTo(value)).toBe('/konto');
   });
 });

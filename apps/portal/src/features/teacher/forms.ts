@@ -9,6 +9,16 @@ export const registrationFormSchema = z.object({
   email,
 });
 
+export const MESSAGE_MAX_LENGTH = 2000;
+
+export const messageFormSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, { error: 'Napisz wiadomość.' })
+    .max(MESSAGE_MAX_LENGTH, { error: 'Wiadomość może mieć najwyżej 2000 znaków.' }),
+});
+
 export type FieldErrors = Partial<Record<string, string>>;
 
 /** The first message of each field, for showing under it. */

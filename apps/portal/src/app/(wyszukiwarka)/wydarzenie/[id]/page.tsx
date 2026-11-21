@@ -25,14 +25,16 @@ import {
   TicketIcon,
 } from '@/features/eventPage/components/icons';
 import { SaveButton } from '@/features/eventPage/components/SaveButton';
+import { ContactButton } from '@/features/teacher/components/ContactButton';
 import { SimilarEvents } from '@/features/eventPage/components/SimilarEvents';
 import { DirectionsLink } from '@/features/eventPage/components/DirectionsLink';
+import { TransitLines } from '@/features/eventPage/components/TransitLines';
 import { VenueMapLoader } from '@/features/eventPage/components/VenueMapLoader';
 import styles from '@/features/eventPage/components/EventPage.module.css';
 import { eventChips, monogram } from '@/features/eventPage/eventChips';
 import { loadEventPage } from '@/features/eventPage/eventPageSource';
 import { durationLabel, EVENT_PAGE_LABELS as LABELS, participantsLabel } from '@/features/eventPage/labels';
-import { keywordsHref, organizerHref, TERM_PARAM } from '@/features/schoolSearch/searchHref';
+import { eventPageHref, keywordsHref, organizerHref, TERM_PARAM } from '@/features/schoolSearch/searchHref';
 import { formatPrice } from '@/features/schools/eventDetails/eventFacts';
 import { hasStarted } from '@/features/schools/hasStarted';
 import { formatClock, formatDay, formatLocalTime } from '@/lib/format';
@@ -91,6 +93,8 @@ export default async function EventPage({ params, searchParams }: PageProps<'/wy
   const current = chosenOccurrence(page.occurrences, firstValue((await searchParams)[TERM_PARAM]), now);
   const past = hasStarted(current.startsAt, now);
   const { event, venue, price, startsAt } = current;
+  const status = past ? undefined : page.availability?.find(({ occurrenceId }) => occurrenceId === current.occurrenceId)?.status;
+  const muted = past || status === 'cancelled' || status === 'full';
   const details = page.details;
   // Each photo once: thumbnails are keyed by their address
   const photos = [...new Set([event.imageUrl, ...(details?.gallery ?? [])])].filter((url): url is string => Boolean(url));
@@ -145,9 +149,9 @@ export default async function EventPage({ params, searchParams }: PageProps<'/wy
 
           <aside className={styles.aside}>
             <section className={styles.card} aria-labelledby="term">
-              <h2 id="term" className={styles.cardTitle} data-past={past || undefined}>
+              <h2 id="term" className={styles.cardTitle} data-past={muted || undefined}>
                 <span className={styles.dot} aria-hidden="true" />
-                {past ? LABELS.unavailable : LABELS.available}
+                {past ? LABELS.unavailable : status ? LABELS.availability[status] : LABELS.available}
               </h2>
               <ul className={styles.facts}>
                 <Fact icon={<CalendarIcon />}>
@@ -168,11 +172,8 @@ export default async function EventPage({ params, searchParams }: PageProps<'/wy
                 <p className={styles.pastNote}>{LABELS.past}</p>
               ) : (
                 <div className={styles.actions}>
-                  {/* No action yet, as in the details dialog (stage 3.9) */}
-                  <button type="button" className={styles.contact}>
-                    {LABELS.contact}
-                  </button>
-                  <SaveButton />
+                  <ContactButton listing={current} className={styles.contact} label={LABELS.contact} />
+                  <SaveButton eventId={event.id} title={event.title} returnTo={eventPageHref(event.id, current.occurrenceId)} />
                 </div>
               )}
               {details?.contact ? (
@@ -207,14 +208,7 @@ export default async function EventPage({ params, searchParams }: PageProps<'/wy
                 {page.transit?.note ? <Fact icon={<BusIcon />}>{page.transit.note}</Fact> : null}
                 {page.transit && page.transit.lines.length > 0 ? (
                   <Fact icon={<BusIcon />}>
-                    <span className={styles.linesLabel}>{LABELS.lines}</span>
-                    <ul className={styles.lines}>
-                      {page.transit.lines.map((line) => (
-                        <li key={line} className={styles.line}>
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
+                    <TransitLines lines={page.transit.lines} />
                   </Fact>
                 ) : null}
               </ul>
