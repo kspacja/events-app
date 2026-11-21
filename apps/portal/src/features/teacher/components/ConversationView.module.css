@@ -33,10 +33,9 @@
   background: var(--color-surface);
 }
 
-/* The teacher's own messages on the right, tinted */
+/* The teacher's own messages on the right */
 .message[data-mine] {
   align-self: flex-end;
-  background: var(--color-accent-soft);
 }
 
 .meta {
