@@ -62,10 +62,15 @@ function subscribe(onChange: () => void) {
   };
 }
 
-const SERVER_SNAPSHOT = null;
+const SERVER_SNAPSHOT = undefined;
 
-/** `undefined` on the server and in the first render (storage is unknown there), else the signed-in account or null. */
+/** `undefined` on the server and in the first render (storage is unknown there). */
+export function useTeacherData(): TeacherData | undefined {
+  return useSyncExternalStore(subscribe, readTeacherData, () => SERVER_SNAPSHOT);
+}
+
+/** `undefined` while unknown (see `useTeacherData`), else the signed-in account or null. */
 export function useTeacher(): TeacherAccount | null | undefined {
-  const data = useSyncExternalStore(subscribe, readTeacherData, () => SERVER_SNAPSHOT);
-  return data === null ? undefined : signedIn(data);
+  const data = useTeacherData();
+  return data === undefined ? undefined : signedIn(data);
 }

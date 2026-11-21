@@ -12,9 +12,11 @@ interface TopBarProps {
   readonly wide?: boolean;
   /** At the bar's end, e.g. the schools search (stage 3.10). */
   readonly search?: ReactNode;
+  /** After the search: the teacher's sign-in or account link (stage 3.12). */
+  readonly account?: ReactNode;
 }
 
-export function TopBar({ title, wide = false, search }: TopBarProps) {
+export function TopBar({ title, wide = false, search, account }: TopBarProps) {
   return (
     <div className={styles.bar}>
       <div className={styles.inner} data-wide={wide || undefined}>
@@ -29,6 +31,7 @@ export function TopBar({ title, wide = false, search }: TopBarProps) {
           <h1 className={styles.title}>{title}</h1>
         ) : null}
         {search}
+        {account}
       </div>
     </div>
   );
