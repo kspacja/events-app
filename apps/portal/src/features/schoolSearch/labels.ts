@@ -24,6 +24,8 @@ export const SEARCH_LABELS = {
   website: 'Strona internetowa',
   map: (name: string) => `Mapa: ${name}`,
   backToCalendar: 'Wróć do kalendarza',
+  notFoundTitle: 'Nie ma takiej strony',
+  notFoundLead: 'Ta strona mogła zostać usunięta albo adres jest błędny. Wydarzenia znajdziesz w kalendarzu i w wyszukiwarce.',
 } as const;
 
 /** „Szukaj „film”” — the keywords quoted the Polish way. */

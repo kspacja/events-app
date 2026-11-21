@@ -110,7 +110,7 @@ Pierwszy raz: `pnpm --filter @events/portal exec playwright install chromium` (p
 
 - Serwer na 3210 już działa → Playwright go użyje zamiast budować (poza CI). Po zmianach w kodzie zatrzymaj go albo usuń `apps/portal/.next-e2e`.
 - `E2E_SKIP_BUILD=1` — uruchamia ostatni build e2e bez przebudowy.
-- Regresja wizualna jest zgrubna: pierwszy ekran, desktop i telefon, różnica do 1% pikseli przechodzi. Ma wyłapać rozsypany układ albo brak sekcji, nie przesunięcie o piksel.
+- Regresja wizualna jest zgrubna: cała strona, desktop i telefon, różnica do 1% pikseli przechodzi. Ma wyłapać rozsypany układ albo brak sekcji, nie przesunięcie o piksel.
 - Wersja `@playwright/test` jest przypięta; obraz w `.github/workflows/e2e.yml` musi mieć tę samą wersję.
 - CI: `.github/workflows/e2e.yml` (GitHub Actions) — e2e i zrzuty w tym samym obrazie Playwrighta; przy porażce raport jest artefaktem joba.
 

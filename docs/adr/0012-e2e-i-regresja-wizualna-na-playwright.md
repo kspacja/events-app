@@ -8,7 +8,7 @@ Testy e2e i regresję wizualną portalu robimy jednym darmowym narzędziem: Play
 
 Powód: jedno narzędzie na oba rodzaje testów, bez kont i limitów zewnętrznych usług; porównanie zrzutów w repozytorium wystarcza, gdy pytanie brzmi „czy coś się nie wysypało”, a nie „czy przesunął się piksel”.
 
-- Regresja wizualna jest zgrubna: tylko pierwszy ekran strony, tolerancja koloru `threshold: 0.3`, różnica do 1% pikseli przechodzi; mapy są maskowane, zdjęcia z internetu zastąpione płaską planszą, animacje wyłączone.
+- Regresja wizualna jest zgrubna: cała strona (z otwartym oknem albo szufladą — tylko ekran, bo są przyklejone do ekranu), tolerancja koloru `threshold: 0.3`, różnica do 1% pikseli przechodzi; mapy są maskowane, zdjęcia z internetu zastąpione płaską planszą, animacje wyłączone.
 - Zegar serwera przesuwa preload `e2e/support/freeze-time.mjs` (`NODE_OPTIONS=--import`), bez zmian w kodzie aplikacji; przeglądarce — `page.clock`.
 - Build e2e idzie do osobnego katalogu (`.next-e2e`), żeby build z przesuniętym zegarem nigdy nie trafił do zwykłego `next start`.
 - Testy nie wychodzą do internetu: obrazy dostają planszę, reszta zewnętrznych żądań jest blokowana; każdy test kończy się sprawdzeniem, że w stronie nie poleciał żaden nieobsłużony błąd.
@@ -19,7 +19,7 @@ Powód: jedno narzędzie na oba rodzaje testów, bez kont i limitów zewnętrzny
 - **BackstopJS / Lost Pixel (self-hosted)** — odrzucone: drugie narzędzie obok e2e, a Playwright robi to samo.
 - **Cypress** — odrzucony: regresja wizualna tylko przez wtyczki, słabsza obsługa wielu kart i kontekstów, wolniejszy w CI.
 - **Wzorce zrzutów osobno dla macOS i Linuksa** — odrzucone: dwa komplety do utrzymania, a macOS i tak różni się fontami od CI.
-- **Pełne strony zamiast pierwszego ekranu** — odrzucone na start: zmiana jednego słowa, która przełamie linię na telefonie, przesuwa całą stronę i daje kilka procent różnicy; obecność sekcji niżej sprawdzają testy e2e.
+- **Tylko pierwszy ekran zamiast całej strony** — odrzucone (2026-11-21): mniej fałszywych alarmów, ale nie widać, co się dzieje niżej (na telefonie np. termin i kontakt na stronie wydarzenia). Koszt całej strony: zmiana treści, która przełamie linię, przesuwa wszystko niżej i wymaga odświeżenia wzorców.
 
 ## Consequences
 

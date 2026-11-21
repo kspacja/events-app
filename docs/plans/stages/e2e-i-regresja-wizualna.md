@@ -16,7 +16,7 @@ Decyzja techniczna: [ADR-0012](../../adr/0012-e2e-i-regresja-wizualna-na-playwri
 - **Sieć:** testy nie wychodzą do internetu. Zdjęcia (Wikimedia) dostają płaską planszę, kafelki mapy (OpenFreeMap) i reszta zewnętrznych żądań są blokowane.
 - **Błędy strony:** każdy test kończy się sprawdzeniem, że w przeglądarce nie poleciał nieobsłużony wyjątek (`pageerror`).
 - **Regresja wizualna, zgrubna:**
-  - tylko pierwszy ekran (desktop 1440×900 i telefon Pixel 7);
+  - cała strona (desktop 1440×900 i telefon Pixel 7); z otwartym oknem, szufladą, filtrami albo podpowiedziami tylko ekran, bo te warstwy są przyklejone do ekranu;
   - `threshold: 0.3` (tolerancja koloru piksela), `maxDiffPixelRatio: 0.01`;
   - mapy zamaskowane, animacje wyłączone, kursor ukryty.
 - **Platforma wzorców:** Linux. Na Macu przeglądarka chodzi w obrazie `mcr.microsoft.com/playwright:v1.65.1-noble` (`playwright run-server`), testy i portal zostają na hoście. W CI cały job działa w tym samym obrazie.
@@ -30,9 +30,9 @@ E2E (`apps/portal/e2e/flows`, 15 testów):
 - wyszukiwarka: podpowiedzi (słowa kluczowe, Organizatorzy, Miejsca), Enter → `/szukaj` w okolicy, skrót `/` i podpowiedź Organizatora, Esc;
 - strona wydarzenia: wejście z „Dowiedz się więcej”, termin, kontakt, lokalizacja i link do Google Maps, opis, FAQ, podobne; okruszki → Organizator → „Wróć do kalendarza”; strona 404 dla nieznanych.
 
-Wygląd (`apps/portal/e2e/visual`, 8 widoków × 2 rozmiary): miesiąc, miesiąc z oknem wydarzenia, z szufladą dnia, z filtrami, wyszukiwarka z podpowiedziami, wyniki wyszukiwania, strona wydarzenia, strona Organizatora.
+Wygląd (`apps/portal/e2e/visual`, 9 widoków × 2 rozmiary): miesiąc, miesiąc z oknem wydarzenia, z szufladą dnia, z filtrami, wyszukiwarka z podpowiedziami, wyniki wyszukiwania, strona wydarzenia, strona Organizatora, strona 404.
 
-## Sprawdzone progi (próby z wstrzykniętym CSS na stronie wydarzenia)
+## Sprawdzone progi (próby z wstrzykniętym CSS na stronie wydarzenia, jeszcze na zrzutach pierwszego ekranu)
 
 | Zmiana | Wynik |
 | --- | --- |
@@ -46,18 +46,18 @@ Stabilność: e2e 45/45 przy `--repeat-each=3`, wygląd 48/48 przy `--repeat-eac
 
 ## Znaleziska po drodze
 
-- **Nieznane wydarzenie / Organizator zwraca HTTP 200, nie 404.** `notFound()` w `page.tsx` działa, ale strona strumieniuje się za `loading.tsx`, więc status 200 jest już wysłany; do tego strona 404 jest domyślna, po angielsku („This page could not be found.”). Test sprawdza to, co widać, nie status. Do decyzji: własne `not-found.tsx` po polsku; status 404 wymagałby sprawdzenia istnienia przed strumieniowaniem (np. w `generateMetadata` albo w proxy).
+- **Nieznane wydarzenie / Organizator zwraca HTTP 200, nie 404.** `notFound()` w `page.tsx` działa, ale strona strumieniuje się za `loading.tsx`, więc status 200 jest już wysłany. Test sprawdza to, co widać, nie status. Polska strona 404 jest już zrobiona (niżej); prawdziwy status 404 wymagałby sprawdzenia istnienia przed strumieniowaniem (np. w `generateMetadata` albo w proxy) — odłożone.
 - `TopBar.tsx`: dwa nieużywane importy (`SCHOOLS_PATH`, `SCHOOLS_LABELS`) — ostrzeżenia ESLint sprzed tej zmiany, nie ruszałem.
 
-## Do dyskusji
+## Rozstrzygnięte (2026-11-21)
 
-1. **Pierwszy ekran czy cała strona?** Teraz pierwszy ekran (mniej fałszywych alarmów). Pełna strona złapie więcej, ale zmiana treści przesuwa wszystko niżej.
-2. **Próg 1%** — czy taki poziom „zgrubności” pasuje? Da się podnieść do 2% (wtedy zniknięcie prawej kolumny na desktopie byłoby na granicy).
-3. **Czy e2e ma zastąpić ręczny smoke test w „Procesie kroku”?** Propozycja: punkt 2 roadmapy — zamiast ręcznego smoke testu `pnpm test:e2e` (i `pnpm test:visual`, gdy zmienia się wygląd). Nie zmieniałem procesu bez rozmowy.
-4. **CI na GitHub Actions** — darmowe (publiczne repo bez limitu, prywatne 2000 min/mies.); jeden przebieg to kilka minut. Plik jest dodany, ale nic nie zostało wypchnięte. Czy chcemy też bramki (`typecheck`, `lint`, `test`) w tym samym workflow?
-5. **Tydzień `/dla-szkol/<tydzień>` i strona główna** — pominięte. Dodać choćby po jednym zrzucie „czy się otwiera”?
-6. **Inne przeglądarki** (WebKit = Safari, Firefox) — tylko Chromium, żeby było szybko. Nauczyciele na iPadach/iPhonach mogą uzasadniać WebKit choćby dla zrzutów telefonu.
-7. **404** — zob. „Znaleziska”.
+- **Próg 1%** zostaje; dopasujemy później, gdy wyjdą fałszywe alarmy albo przeoczenia.
+- **Ręczny smoke test** w „Procesie kroku” zostaje; e2e go nie zastępuje.
+- **Bramki w CI** (`typecheck`, `lint`, `test`) — na razie nie; workflow robi tylko e2e i zrzuty.
+- **Inne przeglądarki** — na razie tylko Chromium.
+- **Zrzuty całej strony**, nie pierwszego ekranu (z otwartym oknem lub szufladą — tylko ekran).
+- **Tydzień i strona główna** — na razie bez testów.
+- **Strona 404 po polsku:** `not-found.tsx` w korzeniu i w grupie `(wyszukiwarka)` — „Nie ma takiej strony”, zielony pasek z wyszukiwarką, „Wróć do kalendarza”. Pokryta testem e2e i zrzutem.
 
 ## Kryterium ukończenia
 

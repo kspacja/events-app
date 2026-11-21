@@ -59,11 +59,14 @@ test.describe('Strona wydarzenia i Organizatora', () => {
   });
 
   // The page streams behind loading.tsx, so the status is already 200 when notFound() runs; we check what is shown
-  test('nieznane wydarzenie i nieznany Organizator pokazują stronę 404', async ({ page }) => {
-    await page.goto('/wydarzenie/nie-ma-takiego');
-    await expect(page.getByRole('heading', { name: '404', level: 1 })).toBeVisible();
+  test('nieznane wydarzenie, Organizator i adres pokazują polską stronę 404', async ({ page }) => {
+    for (const path of ['/wydarzenie/nie-ma-takiego', '/organizator/nie-ma-takiego', '/nie-ma-takiej-strony']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: 'Nie ma takiej strony', level: 1 })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Szukaj wydarzeń, organizatorów, miejsc' })).toBeVisible();
+    }
 
-    await page.goto('/organizator/nie-ma-takiego');
-    await expect(page.getByRole('heading', { name: '404', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Wróć do kalendarza' }).click();
+    await expect(page.getByRole('region', { name: 'Kalendarz miesiąca' })).toBeVisible();
   });
 });
