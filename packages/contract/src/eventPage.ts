@@ -44,6 +44,16 @@ export const venueTransitSchema = z
   })
   .readonly();
 
+/** A change of an occurrence's availability; occurrences without one are simply available (stage 3.12). */
+export const occurrenceAvailabilitySchema = z
+  .object({
+    occurrenceId: z.string().min(1),
+    /** `available` after `full` or `cancelled`: places are back. */
+    status: z.enum(['cancelled', 'full', 'available']),
+    changedAt: z.iso.datetime({ offset: true }),
+  })
+  .readonly();
+
 export const SIMILAR_EVENTS_LIMIT = 8;
 
 export const eventPageResponseSchema = z.object({
@@ -52,10 +62,13 @@ export const eventPageResponseSchema = z.object({
   details: eventPageDetailsSchema.optional(),
   /** Of the occurrences' venue; only MSW sends it for now. */
   transit: venueTransitSchema.optional(),
+  /** Changed availability of upcoming occurrences; only MSW sends it for now. */
+  availability: z.array(occurrenceAvailabilitySchema).readonly().optional(),
   /** The next occurrence of each similar event, best match first. */
   similar: z.array(occurrenceListingSchema).max(SIMILAR_EVENTS_LIMIT),
 });
 
 export type EventPageDetails = z.infer<typeof eventPageDetailsSchema>;
 export type EventPage = z.infer<typeof eventPageResponseSchema>;
+export type OccurrenceAvailability = z.infer<typeof occurrenceAvailabilitySchema>;
 export type VenueTransit = z.infer<typeof venueTransitSchema>;

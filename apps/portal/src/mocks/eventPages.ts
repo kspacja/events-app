@@ -1,9 +1,15 @@
 import { http, HttpResponse } from 'msw';
-import { SIMILAR_EVENTS_LIMIT, type EventPageDetails, type VenueTransit } from '@events/contract/event-page';
+import {
+  SIMILAR_EVENTS_LIMIT,
+  type EventPageDetails,
+  type OccurrenceAvailability,
+  type VenueTransit,
+} from '@events/contract/event-page';
 import type { OccurrenceListing } from '@events/contract/listing';
 import { compareListings } from '@events/contract/source';
 import { currentEventDay, eventDayOf } from '@events/time';
 import { venueKey } from '@/features/schoolSearch/searchHref';
+import { hasStarted } from '@/features/schools/hasStarted';
 
 type DetailsFor = (listing: OccurrenceListing) => EventPageDetails | undefined;
 
@@ -37,6 +43,27 @@ export function similarTo(event: OccurrenceListing['event'], listings: readonly 
     .map(({ listing }) => listing);
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+const STATUSES = ['cancelled', 'full', 'available'] as const;
+
+/** A stable small number from a text (FNV-1a), so the same occurrence always gets the same sample change. */
+function hashOf(text: string): number {
+  let hash = 0x811c9dc5;
+  for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
+  return hash;
+}
+
+/** Prototype: about every second upcoming occurrence changed availability within the last three days. */
+export function sampleAvailability(occurrences: readonly OccurrenceListing[], now: number): OccurrenceAvailability[] {
+  return occurrences.flatMap(({ occurrenceId, startsAt }) => {
+    const hash = hashOf(occurrenceId);
+    const status = STATUSES[hash % 6];
+    if (!status || hasStarted(startsAt, now)) return [];
+    const changedAt = new Date(now - (1 + (hash % 72)) * HOUR_MS).toISOString();
+    return [{ occurrenceId, status, changedAt }];
+  });
+}
+
 /** `GET /events/:id`: every occurrence of the event, its page details and similar events; 404 for an unknown event. */
 export function eventPageHandler(
   eventsApiUrl: string,
@@ -50,11 +77,13 @@ export function eventPageHandler(
     if (occurrences.length === 0) return HttpResponse.json({ error: 'Not found.' }, { status: 404 });
     const details = detailsFor(occurrences[0]);
     const venueTransit = transit[venueKey(occurrences[0].venue)];
+    const now = new Date();
     return HttpResponse.json({
       occurrences,
       ...(details ? { details } : {}),
       ...(venueTransit ? { transit: venueTransit } : {}),
-      similar: similarTo(occurrences[0].event, listings, currentEventDay(new Date())),
+      availability: sampleAvailability(occurrences, now.getTime()),
+      similar: similarTo(occurrences[0].event, listings, currentEventDay(now)),
     });
   });
 }

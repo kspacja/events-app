@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { eventPageResponseSchema } from '@events/contract/event-page';
 import { occurrenceListingSchema, type OccurrenceListing } from '@events/contract/listing';
 import { server, TEST_EVENTS_API_URL } from '@/test/mockServer';
-import { eventPageHandler, similarTo } from './eventPages';
+import { eventPageHandler, sampleAvailability, similarTo } from './eventPages';
 
 function listing(id: string, day: string, categories: string[], subjects: string[] = []): OccurrenceListing {
   return occurrenceListingSchema.parse({
@@ -55,5 +55,22 @@ describe('eventPageHandler', () => {
 
     const body = eventPageResponseSchema.parse(await (await fetch(`${TEST_EVENTS_API_URL}/events/choir`)).json());
     expect(body.transit).toEqual(transit);
+  });
+});
+
+describe('sampleAvailability', () => {
+  const now = Date.parse('2030-01-01T12:00:00Z');
+  const upcoming = Array.from({ length: 30 }, (_, day) => listing('farm', `2030-01-${String(day + 2).padStart(2, '0')}`, ['movement']));
+
+  it('changes some upcoming occurrences, each the same way every time, within the last three days', () => {
+    const changes = sampleAvailability(upcoming, now);
+    expect(changes.length).toBeGreaterThan(0);
+    expect(changes.length).toBeLessThan(upcoming.length);
+    expect(sampleAvailability(upcoming, now)).toEqual(changes);
+    for (const { changedAt } of changes) expect(now - Date.parse(changedAt)).toBeLessThanOrEqual(72 * 60 * 60 * 1000);
+  });
+
+  it('leaves started occurrences alone', () => {
+    expect(sampleAvailability(upcoming, Date.parse('2030-02-01T00:00:00Z'))).toEqual([]);
   });
 });
