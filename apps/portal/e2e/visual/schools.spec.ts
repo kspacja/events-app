@@ -87,3 +87,54 @@ test.describe('Dla szkół — wygląd', () => {
     await snapshot(page, 'not-found');
   });
 });
+
+test.describe('Konto nauczyciela — wygląd', () => {
+  const EVENT_URL = '/wydarzenie/wro-school-museum?termin=wro-school-museum-2026-11-18';
+
+  /** Registers through the demo e-mail link, saves the event and writes to its organizer, so the account has content. */
+  async function teacherWithContent(page: Page) {
+    await page.goto('/rejestracja');
+    await page.getByLabel('Imię i nazwisko').fill('Anna Nowak');
+    await page.getByLabel('E-mail').fill('anna@szkola.example.pl');
+    await page.getByRole('button', { name: 'Załóż konto' }).click();
+    await page.getByRole('link', { name: 'Otwórz link z e-maila' }).click();
+    await expect(page.getByRole('heading', { name: 'Dzień dobry, Anna Nowak', level: 1 })).toBeVisible();
+    await page.goto(EVENT_URL);
+    await page.getByRole('button', { name: 'Dodaj do zapisanych' }).click();
+    await page.getByRole('button', { name: 'Skontaktuj się' }).click();
+    await page.getByRole('textbox', { name: 'Wiadomość' }).fill('Czy są wolne miejsca dla 25 uczniów?');
+    await page.getByRole('button', { name: 'Wyślij' }).click();
+    await expect(page.getByRole('heading', { name: 'Rozmowa z: Muzeum Sztuki Dawnej', level: 1 })).toBeVisible();
+  }
+
+  test('logowanie', async ({ page }) => {
+    await page.goto('/logowanie');
+    await expect(page.getByRole('heading', { name: 'Zaloguj się', level: 1 })).toBeVisible();
+    await snapshot(page, 'sign-in');
+  });
+
+  test('rejestracja', async ({ page }) => {
+    await page.goto('/rejestracja');
+    await expect(page.getByRole('heading', { name: 'Załóż konto nauczyciela', level: 1 })).toBeVisible();
+    await snapshot(page, 'register');
+  });
+
+  test('rozmowa z Organizatorem', async ({ page }) => {
+    await teacherWithContent(page);
+    await snapshot(page, 'conversation');
+  });
+
+  test('konto', async ({ page }) => {
+    await teacherWithContent(page);
+    await page.getByRole('link', { name: 'Wróć do konta' }).click();
+    await expect(page.getByRole('region', { name: 'Zapisane' }).getByText('Lekcja muzealna: sztuka średniowiecza')).toBeVisible();
+    await snapshot(page, 'account');
+  });
+
+  test('edycja profilu', async ({ page }) => {
+    await teacherWithContent(page);
+    await page.goto('/konto/profil');
+    await expect(page.getByRole('heading', { name: 'Edytuj profil', level: 1 })).toBeVisible();
+    await snapshot(page, 'profile');
+  });
+});
