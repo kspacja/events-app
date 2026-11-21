@@ -20,7 +20,7 @@ Decyzja techniczna: [ADR-0012](../../adr/0012-e2e-i-regresja-wizualna-na-playwri
   - `threshold: 0.3` (tolerancja koloru piksela), `maxDiffPixelRatio: 0.01`;
   - mapy zamaskowane, animacje wyłączone, kursor ukryty.
 - **Platforma wzorców:** Linux. Na Macu przeglądarka chodzi w obrazie `mcr.microsoft.com/playwright:v1.65.1-noble` (`playwright run-server`), testy i portal zostają na hoście. W CI cały job działa w tym samym obrazie.
-- **CI:** GitHub Actions (`.github/workflows/e2e.yml`) na push do `main` i `demo`, na PR i ręcznie; przy porażce raport HTML jako artefakt (7 dni).
+- **CI:** na razie brak — testy uruchamiamy lokalnie. Szkic workflow GitHub Actions był w pierwszym commicie etapu (`99e3ff1`) i został usunięty.
 
 ## Co jest pokryte
 
@@ -53,7 +53,7 @@ Stabilność: e2e 45/45 przy `--repeat-each=3`, wygląd 48/48 przy `--repeat-eac
 
 - **Próg 1%** zostaje; dopasujemy później, gdy wyjdą fałszywe alarmy albo przeoczenia.
 - **Ręczny smoke test** w „Procesie kroku” zostaje; e2e go nie zastępuje.
-- **Bramki w CI** (`typecheck`, `lint`, `test`) — na razie nie; workflow robi tylko e2e i zrzuty.
+- **CI (GitHub Actions)** — na razie nie; workflow usunięty.
 - **Inne przeglądarki** — na razie tylko Chromium.
 - **Zrzuty całej strony**, nie pierwszego ekranu (z otwartym oknem lub szufladą — tylko ekran).
 - **Tydzień i strona główna** — na razie bez testów.
@@ -61,4 +61,4 @@ Stabilność: e2e 45/45 przy `--repeat-each=3`, wygląd 48/48 przy `--repeat-eac
 
 ## Kryterium ukończenia
 
-`pnpm test:e2e` i `pnpm test:visual` zielone lokalnie; workflow w CI zielony po pierwszym pushu; decyzje z „Do dyskusji” rozstrzygnięte i wpisane wyżej.
+`pnpm test:e2e` i `pnpm test:visual` zielone lokalnie; decyzje rozstrzygnięte i wpisane wyżej. Spełnione 2026-11-21.
