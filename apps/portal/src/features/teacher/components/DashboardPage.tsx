@@ -5,7 +5,7 @@ import type { CalendarDay } from '@events/time';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { signOut, type TeacherAccount } from '../teacherData';
 import { updateTeacherData } from '../teacherStore';
-import { useSavedNow } from '../useNotifications';
+import { useSavedNow } from '../useSavedNow';
 import { CALENDAR_PATH } from '../paths';
 import { AboutPanel } from './AboutPanel';
 import { AccountGate } from './AccountGate';

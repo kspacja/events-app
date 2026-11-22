@@ -10,8 +10,8 @@ import type { TeacherAccount } from '../teacherData';
 import { useTeacher } from '../teacherStore';
 import { useNotifications } from '../useNotifications';
 import { AuthDialog } from './AuthDialog';
+import { ClosableDialog } from './ClosableDialog';
 import { NotificationsList } from './NotificationsList';
-import dialogStyles from './Dialog.module.css';
 import styles from './AccountLink.module.css';
 import dashboard from './Dashboard.module.css';
 
@@ -39,7 +39,6 @@ function Notifications() {
   const titleId = useId();
   const { notifications } = useNotifications();
   const unread = notifications.filter(({ read }) => !read).length;
-  const close = () => ref.current?.close();
   return (
     <>
       <button type="button" className={styles.bell} onClick={() => ref.current?.showModal()}>
@@ -52,21 +51,9 @@ function Notifications() {
           </span>
         ) : null}
       </button>
-      <dialog
-        ref={ref}
-        className={`${dialogStyles.dialog} ${dialogStyles.wide}`}
-        aria-labelledby={titleId}
-        onClick={(click) => {
-          if (click.target === click.currentTarget) close();
-        }}
-      >
-        <div className={`${dialogStyles.body} ${dashboard.panel}`}>
-          <button type="button" className={dialogStyles.close} aria-label={LABELS.close} onClick={close}>
-            ×
-          </button>
-          <NotificationsList notifications={notifications} titleId={titleId} onOpen={close} />
-        </div>
-      </dialog>
+      <ClosableDialog ref={ref} titleId={titleId} wide bodyClassName={dashboard.panel}>
+        <NotificationsList notifications={notifications} titleId={titleId} onOpen={() => ref.current?.close()} />
+      </ClosableDialog>
     </>
   );
 }

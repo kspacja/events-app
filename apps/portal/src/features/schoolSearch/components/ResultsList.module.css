@@ -37,6 +37,7 @@
   color: var(--color-text);
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition:
     border-color 150ms ease,
@@ -45,6 +46,7 @@
 
 .row:hover {
   border-color: var(--color-accent);
+  color: var(--color-text);
 }
 
 .row[data-past] {

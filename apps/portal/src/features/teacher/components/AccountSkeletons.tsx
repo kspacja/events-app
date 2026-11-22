@@ -3,7 +3,8 @@ import { TEACHER_LABELS as LABELS } from '../labels';
 import styles from './Account.module.css';
 import dashboard from './Dashboard.module.css';
 
-function Status() {
+/** Says the page is loading, for screen readers. */
+export function LoadingStatus() {
   return (
     <p role="status" className="visually-hidden">
       {LABELS.loading}
@@ -15,7 +16,7 @@ function Status() {
 export function ConversationSkeleton() {
   return (
     <main className={styles.page} aria-busy="true">
-      <Status />
+      <LoadingStatus />
       <div className={styles.inner}>
         <Skeleton width={120} height={16} />
         <div className={dashboard.skeletonHeader}>
@@ -47,7 +48,7 @@ function Panel({ rows, height }: { readonly rows: number; readonly height: numbe
 export function DashboardSkeleton() {
   return (
     <main className={styles.page} aria-busy="true">
-      <Status />
+      <LoadingStatus />
       <div className={styles.inner}>
         <div className={dashboard.skeletonHeader}>
           <Skeleton width={100} height={14} />
@@ -72,7 +73,7 @@ export function DashboardSkeleton() {
 export function ProfileSkeleton() {
   return (
     <main className={styles.page} aria-busy="true">
-      <Status />
+      <LoadingStatus />
       <div className={`${styles.inner} ${dashboard.profile}`}>
         <Skeleton width={120} height={16} />
         <div className={dashboard.skeletonHeader}>

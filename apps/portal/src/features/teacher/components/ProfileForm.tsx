@@ -3,12 +3,12 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { fieldErrors, registrationFormSchema, type FieldErrors } from '../forms';
 import { TEACHER_LABELS as LABELS } from '../labels';
+import { placeCalendarAtAddress } from '../calendarPlace';
 import { parseLines } from '../profile';
 import { deleteAccount, signedIn, updateProfile, type TeacherAccount } from '../teacherData';
 import { readTeacherData, updateTeacherData } from '../teacherStore';
 import { Field } from './Field';
 import { LocalityField, type ChosenLocality } from './LocalityField';
-import { placeCalendarAtSchool } from './SignInLink';
 import styles from './Account.module.css';
 import dashboard from './Dashboard.module.css';
 
@@ -63,16 +63,16 @@ function AccountData({ teacher }: { readonly teacher: TeacherAccount }) {
 /** The optional address and lines; saving also places the calendar at the address's Miejscowość. */
 function Place({ teacher }: { readonly teacher: TeacherAccount }) {
   const [saved, setSaved] = useState(false);
-  const [locality, setLocality] = useState<ChosenLocality | null>(teacher.profile.school?.locality ?? null);
+  const [locality, setLocality] = useState<ChosenLocality | null>(teacher.profile.address?.locality ?? null);
 
   function submit(submitted: FormEvent<HTMLFormElement>) {
     submitted.preventDefault();
     const form = new FormData(submitted.currentTarget);
     const street = String(form.get('street') ?? '').trim();
-    const school = street || locality ? { street, locality } : null;
-    updateTeacherData((data) => updateProfile(data, { name: teacher.name, profile: { school, lines: parseLines(String(form.get('lines') ?? '')) } }));
+    const address = street || locality ? { street, locality } : null;
+    updateTeacherData((data) => updateProfile(data, { name: teacher.name, profile: { address, lines: parseLines(String(form.get('lines') ?? '')) } }));
     const account = signedIn(readTeacherData());
-    if (account) placeCalendarAtSchool(account);
+    if (account) placeCalendarAtAddress(account);
     setSaved(true);
   }
 
@@ -82,7 +82,7 @@ function Place({ teacher }: { readonly teacher: TeacherAccount }) {
         {LABELS.optional}
       </h2>
       <p className={styles.hint}>{LABELS.optionalHint}</p>
-      <Field name="street" label={LABELS.street} autoComplete="street-address" defaultValue={teacher.profile.school?.street} />
+      <Field name="street" label={LABELS.street} autoComplete="street-address" defaultValue={teacher.profile.address?.street} />
       <LocalityField value={locality} onChange={setLocality} />
       <Field name="lines" label={LABELS.linesField} hint={LABELS.linesHint} defaultValue={teacher.profile.lines.join(', ')} />
       <div className={dashboard.formEnd}>

@@ -1,14 +1,12 @@
 import { Skeleton } from '@/components/Skeleton';
-import { TEACHER_LABELS as LABELS } from '../labels';
+import { LoadingStatus } from './AccountSkeletons';
 import styles from './Account.module.css';
 
 /** The sign-in and registration pages while they load: a title, a lead and `fields` fields. */
 export function AuthSkeleton({ fields = 1 }: { readonly fields?: number }) {
   return (
     <main className={styles.page} aria-busy="true">
-      <p role="status" className="visually-hidden">
-        {LABELS.loading}
-      </p>
+      <LoadingStatus />
       <div className={`${styles.narrow} ${styles.card}`}>
         <Skeleton width="60%" height={32} />
         <Skeleton height={36} />

@@ -44,12 +44,14 @@ export const venueTransitSchema = z
   })
   .readonly();
 
+/** `available` after `full` or `cancelled`: places are back. */
+export const occurrenceStatusSchema = z.enum(['cancelled', 'full', 'available']);
+
 /** A change of an occurrence's availability; occurrences without one are simply available (stage 3.12). */
 export const occurrenceAvailabilitySchema = z
   .object({
     occurrenceId: z.string().min(1),
-    /** `available` after `full` or `cancelled`: places are back. */
-    status: z.enum(['cancelled', 'full', 'available']),
+    status: occurrenceStatusSchema,
     changedAt: z.iso.datetime({ offset: true }),
   })
   .readonly();
@@ -71,4 +73,5 @@ export const eventPageResponseSchema = z.object({
 export type EventPageDetails = z.infer<typeof eventPageDetailsSchema>;
 export type EventPage = z.infer<typeof eventPageResponseSchema>;
 export type OccurrenceAvailability = z.infer<typeof occurrenceAvailabilitySchema>;
+export type OccurrenceStatus = z.infer<typeof occurrenceStatusSchema>;
 export type VenueTransit = z.infer<typeof venueTransitSchema>;

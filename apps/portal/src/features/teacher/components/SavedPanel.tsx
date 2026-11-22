@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { ResultsList } from '@/features/schoolSearch/components/ResultsList';
 import { eventPageHref } from '@/features/schoolSearch/searchHref';
 import { TEACHER_LABELS as LABELS } from '../labels';
-import type { SavedState } from '../useNotifications';
+import type { SavedState } from '../useSavedNow';
 import styles from './Dashboard.module.css';
 import account from './Account.module.css';
 

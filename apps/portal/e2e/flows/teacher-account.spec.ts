@@ -107,7 +107,7 @@ test.describe('Konto nauczyciela', () => {
     await dialog.getByRole('button', { name: 'Wyślij' }).click();
 
     await expect(page).toHaveURL(/\/konto\/wiadomosci\//);
-    await expect(page.getByRole('heading', { name: 'Rozmowa z: Muzeum Sztuki Dawnej', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Wiadomości: Muzeum Sztuki Dawnej', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: new RegExp(EVENT_TITLE) })).toHaveAttribute('href', EVENT_URL);
     const messages = page.getByRole('list', { name: 'Wiadomości' });
     await expect(messages.getByRole('listitem')).toHaveCount(2);

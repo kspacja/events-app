@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import type { TeacherAccount } from '../teacherData';
-import { schoolAddress } from '../profile';
+import { addressLine } from '../profile';
 import styles from './Dashboard.module.css';
 import account from './Account.module.css';
 
 /** What the account holds about the teacher, with the way to change it. */
 export function AboutPanel({ teacher }: { readonly teacher: TeacherAccount }) {
-  const address = schoolAddress(teacher.profile);
+  const address = addressLine(teacher.profile);
   return (
     <section className={styles.panel} aria-labelledby="about">
       <h2 id="about" className={styles.panelTitle}>
@@ -23,7 +23,7 @@ export function AboutPanel({ teacher }: { readonly teacher: TeacherAccount }) {
           <dd>{teacher.email}</dd>
         </div>
         <div>
-          <dt>{LABELS.school}</dt>
+          <dt>{LABELS.address}</dt>
           <dd>{address ?? LABELS.notSet}</dd>
         </div>
         <div>

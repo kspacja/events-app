@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { OccurrenceListing } from '@events/contract/listing';
 import { eventDayOf, weekdayIndex, type CalendarDay } from '@events/time';
 import { DAY_SHORT_NAMES } from '@/features/events/labels';
@@ -97,8 +98,14 @@ export function ResultRowContent({ listing, today, showOrganizer = true }: Resul
   );
 }
 
-/** The row's look, for a row that is a link rather than a button (the teacher's conversation). */
-export const resultRowClassName = styles.row;
+/** One result as a link instead of a button that opens the details, e.g. above the teacher's conversation. */
+export function ResultRowLink({ href, ...row }: ResultRowProps & { readonly href: string }) {
+  return (
+    <Link href={href} className={styles.row}>
+      <ResultRowContent {...row} />
+    </Link>
+  );
+}
 
 /** Search results as one card per occurrence, under a heading per month; a row opens the event's details. */
 export function ResultsList({ listings, today, now, showOrganizer = true }: ResultsListProps) {

@@ -41,7 +41,7 @@ export interface ChosenLocality {
   readonly name: string;
 }
 
-/** The school's Miejscowość from the dictionary: a combobox while none is chosen, then the choice with a remove button. */
+/** The address's Miejscowość from the dictionary: a combobox while none is chosen, then the choice with a remove button. */
 export function LocalityField({ value, onChange }: { readonly value: ChosenLocality | null; readonly onChange: (locality: ChosenLocality | null) => void }) {
   const id = useId();
   const [query, setQuery] = useState('');

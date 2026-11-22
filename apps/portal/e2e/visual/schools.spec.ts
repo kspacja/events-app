@@ -107,7 +107,7 @@ test.describe('Konto nauczyciela — wygląd', () => {
     await page.getByRole('button', { name: 'Skontaktuj się' }).click();
     await page.getByRole('textbox', { name: 'Wiadomość' }).fill('Czy są wolne miejsca dla 25 uczniów?');
     await page.getByRole('button', { name: 'Wyślij' }).click();
-    await expect(page.getByRole('heading', { name: 'Rozmowa z: Muzeum Sztuki Dawnej', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Wiadomości: Muzeum Sztuki Dawnej', level: 1 })).toBeVisible();
   }
 
   test('okno logowania', async ({ page }) => {
@@ -140,6 +140,8 @@ test.describe('Konto nauczyciela — wygląd', () => {
   test('okno powiadomień', async ({ page }) => {
     await teacherWithContent(page);
     await page.getByRole('link', { name: 'Wróć do konta' }).click();
+    // The saved events load after the page; the backdrop must show them settled
+    await expect(page.getByRole('region', { name: 'Zapisane' }).getByText('Lekcja muzealna: sztuka średniowiecza')).toBeVisible();
     await page.getByRole('button', { name: 'Powiadomienia' }).click();
     await expect(page.getByRole('dialog', { name: 'Powiadomienia' })).toBeVisible();
     await snapshot(page, 'notifications-dialog', { fullPage: false });

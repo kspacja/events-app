@@ -1,5 +1,5 @@
 /**
- * Google Maps directions to a point, by public transport. The start is the signed-in teacher's school address,
+ * Google Maps directions to a point, by public transport. The start is the signed-in teacher's address,
  * else left to Google (the visitor's location).
  */
 export function directionsHref({ lat, lng }: { readonly lat: number; readonly lng: number }, origin?: string | null): string {

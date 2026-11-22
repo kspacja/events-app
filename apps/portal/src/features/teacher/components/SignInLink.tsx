@@ -3,20 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { localityIdSchema } from '@events/contract/localities';
-import { DEFAULT_RADIUS_KM } from '@/features/locality/place';
-import { rememberPlace } from '@/features/locality/placeCookies';
+import { placeCalendarAtAddress } from '../calendarPlace';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { ACCOUNT_PATH, SIGN_IN_PATH } from '../paths';
-import { consumeSignInLink, signedIn, type TeacherAccount } from '../teacherData';
+import { consumeSignInLink, signedIn } from '../teacherData';
 import { browserClock, updateTeacherData, useTeacherData } from '../teacherStore';
 import styles from './Account.module.css';
-
-/** The calendar starts at the school's Miejscowość from the profile. */
-export function placeCalendarAtSchool(account: TeacherAccount) {
-  const id = localityIdSchema.safeParse(account.profile.school?.locality?.id);
-  if (id.success) rememberPlace({ localityId: id.data, radiusKm: DEFAULT_RADIUS_KM });
-}
 
 /** The page the e-mail link opens: signs in once, then goes to the account page. */
 export function SignInLink({ token }: { readonly token: string }) {
@@ -34,7 +26,7 @@ export function SignInLink({ token }: { readonly token: string }) {
   useEffect(() => {
     if (!teacher || left.current) return;
     left.current = true;
-    placeCalendarAtSchool(teacher);
+    placeCalendarAtAddress(teacher);
     router.replace(ACCOUNT_PATH);
   }, [teacher, router]);
 

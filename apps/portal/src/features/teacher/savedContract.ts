@@ -19,5 +19,5 @@ export const savedOverviewSchema = z.object({
   ),
 });
 
-export type SavedOverview = z.infer<typeof savedOverviewSchema>;
+type SavedOverview = z.infer<typeof savedOverviewSchema>;
 export type SavedEventNow = SavedOverview['events'][number];

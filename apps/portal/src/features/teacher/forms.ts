@@ -16,7 +16,7 @@ export const messageFormSchema = z.object({
     .string()
     .trim()
     .min(1, { error: 'Napisz wiadomość.' })
-    .max(MESSAGE_MAX_LENGTH, { error: 'Wiadomość może mieć najwyżej 2000 znaków.' }),
+    .max(MESSAGE_MAX_LENGTH, { error: `Wiadomość może mieć najwyżej ${MESSAGE_MAX_LENGTH} znaków.` }),
 });
 
 export type FieldErrors = Partial<Record<string, string>>;
@@ -29,4 +29,10 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
     errors[field] ??= issue.message;
   }
   return errors;
+}
+
+/** The message of a submitted form, or the error to show under the box. */
+export function readMessage(form: HTMLFormElement): { text: string } | { error: string } {
+  const parsed = messageFormSchema.safeParse({ text: new FormData(form).get('text') });
+  return parsed.success ? parsed.data : { error: parsed.error.issues[0].message };
 }

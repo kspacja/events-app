@@ -1,4 +1,4 @@
-import { calendarDayToDate, localMinutesOf, MINUTES_PER_HOUR, type CalendarDay } from '@events/time';
+import { calendarDayToDate, localDayOf, localMinutesOf, MINUTES_PER_HOUR, type CalendarDay } from '@events/time';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
 
@@ -21,4 +21,9 @@ export function formatClock(minutes: number): string {
 /** e.g. `19:00`, in the app time zone. */
 export function formatLocalTime(iso: string): string {
   return formatClock(localMinutesOf(iso));
+}
+
+/** e.g. `środa, 25 listopada, 09:00` for `EEEE, d MMMM`: the moment's day in a pattern, then its time. */
+export function formatDayTime(iso: string, dayPattern: string): string {
+  return `${formatDay(localDayOf(iso), dayPattern)}, ${formatLocalTime(iso)}`;
 }

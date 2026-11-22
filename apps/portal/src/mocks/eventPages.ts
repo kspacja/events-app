@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import {
+  occurrenceStatusSchema,
   SIMILAR_EVENTS_LIMIT,
   type EventPageDetails,
   type OccurrenceAvailability,
@@ -44,7 +45,6 @@ export function similarTo(event: OccurrenceListing['event'], listings: readonly 
 }
 
 const HOUR_MS = 60 * 60 * 1000;
-const STATUSES = ['cancelled', 'full', 'available'] as const;
 
 /** A stable small number from a text (FNV-1a), so the same occurrence always gets the same sample change. */
 function hashOf(text: string): number {
@@ -57,7 +57,8 @@ function hashOf(text: string): number {
 export function sampleAvailability(occurrences: readonly OccurrenceListing[], now: number): OccurrenceAvailability[] {
   return occurrences.flatMap(({ occurrenceId, startsAt }) => {
     const hash = hashOf(occurrenceId);
-    const status = STATUSES[hash % 6];
+    // Half the hashes land past the statuses: those occurrences did not change
+    const status = occurrenceStatusSchema.options[hash % 6];
     if (!status || hasStarted(startsAt, now)) return [];
     const changedAt = new Date(now - (1 + (hash % 72)) * HOUR_MS).toISOString();
     return [{ occurrenceId, status, changedAt }];

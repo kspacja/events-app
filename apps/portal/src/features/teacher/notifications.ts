@@ -1,3 +1,4 @@
+import type { OccurrenceStatus } from '@events/contract/event-page';
 import type { SavedEventNow } from './savedContract';
 import { unreadCount, type TeacherAccount } from './teacherData';
 
@@ -12,7 +13,7 @@ interface Base {
 export type TeacherNotification =
   | (Base & { readonly kind: 'message'; readonly conversationId: string; readonly organizerName: string })
   | (Base & {
-      readonly kind: 'cancelled' | 'full' | 'available';
+      readonly kind: OccurrenceStatus;
       readonly eventId: string;
       readonly occurrenceId: string;
       readonly startsAt: string;

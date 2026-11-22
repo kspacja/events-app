@@ -9,6 +9,7 @@ import {
   requestSignIn,
   sendMessage,
   signedIn,
+  signOut,
   startConversation,
   toggleSaved,
   unreadCount,
@@ -27,10 +28,10 @@ function signedInAs(email: string, clock: Clock): TeacherData {
   return consumeSignInLink(data, token ?? '', clock).data;
 }
 
-function listingOf(eventId: string) {
+function listingOf(eventId: string, occurrence = 1, startsAt = '2030-01-07T10:00:00+01:00') {
   return occurrenceListingSchema.parse({
-    occurrenceId: `${eventId}-1`,
-    startsAt: '2030-01-07T10:00:00+01:00',
+    occurrenceId: `${eventId}-${occurrence}`,
+    startsAt,
     price: null,
     event: { id: eventId, title: 'Koncert', categories: [{ slug: 'music', label: 'Muzyka' }], forSchools: true },
     venue: { name: 'Sala', address: 'ul. Testowa 1', city: 'Wrocław', lat: 51, lng: 17 },
@@ -48,7 +49,7 @@ describe('signing in with an e-mail link', () => {
     const used = consumeSignInLink(data, token ?? '', clock);
     expect(used.account).toMatchObject({ email: 'anna@szkola.pl', name: 'Anna Nowak' });
     expect(signedIn(used.data)?.email).toBe('anna@szkola.pl');
-    expect(consumeSignInLink(signOutOf(used.data), token ?? '', clock).account).toBeNull();
+    expect(consumeSignInLink(signOut(used.data), token ?? '', clock).account).toBeNull();
   });
 
   it('keeps an existing account when someone registers its e-mail again', () => {
@@ -68,10 +69,6 @@ describe('signing in with an e-mail link', () => {
     expect(consumeSignInLink(data, token ?? '', clock).account).toBeNull();
   });
 });
-
-function signOutOf(data: TeacherData): TeacherData {
-  return { ...data, session: null };
-}
 
 describe('saved events', () => {
   it('saves an event and unsaves it on the second toggle', () => {
@@ -116,5 +113,19 @@ describe('deleting the account', () => {
     expect(Object.keys(deleted.accounts)).toEqual(['ola@szkola.pl']);
     expect(deleted.session).toBeNull();
     expect(Object.values(deleted.links).some(({ email }) => email === 'anna@szkola.pl')).toBe(false);
+  });
+});
+
+describe('another question from the contact form', () => {
+  it('moves the conversation to the asked occurrence and marks the message with it', () => {
+    const clock = testClock();
+    const first = startConversation(signedInAs('anna@szkola.pl', clock), EVENT, 'Pierwsza', clock);
+    const later = listingOf('concert', 2, '2030-01-14T10:00:00+01:00');
+    const conversation = signedIn(sendMessage(first.data, first.id, 'A ten termin?', clock, later))!.conversations[0];
+    expect(conversation.listing.occurrenceId).toBe('concert-2');
+    expect(conversation.messages.map(({ termStartsAt }) => termStartsAt)).toEqual([undefined, undefined, later.startsAt, undefined]);
+
+    const same = signedIn(sendMessage(first.data, first.id, 'Jeszcze raz', clock, listingOf('concert')))!.conversations[0];
+    expect(same.messages.at(-2)?.termStartsAt).toBeUndefined();
   });
 });

@@ -1,8 +1,8 @@
 import type { TeacherProfile } from './teacherData';
 
 /** "ul. Szkolna 5, Wrocław", or whichever part is known; null when neither is. */
-export function schoolAddress(profile: TeacherProfile): string | null {
-  const parts = [profile.school?.street.trim(), profile.school?.locality?.name].filter(Boolean);
+export function addressLine(profile: TeacherProfile): string | null {
+  const parts = [profile.address?.street.trim(), profile.address?.locality?.name].filter(Boolean);
   return parts.length > 0 ? parts.join(', ') : null;
 }
 

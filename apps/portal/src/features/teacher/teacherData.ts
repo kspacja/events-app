@@ -1,19 +1,20 @@
 import { z } from 'zod';
-import { occurrenceListingSchema } from '@events/contract/listing';
+import { occurrenceListingSchema, type OccurrenceListing } from '@events/contract/listing';
 
 /**
  * The teacher's account on MSW (stage 3.12): everything lives in this browser's storage.
  * Pure changes on the stored value; `teacherStore` keeps it. Later the events API takes over.
  */
 
-const SIGN_IN_LINK_TTL_MS = 15 * 60 * 1000;
+export const SIGN_IN_LINK_TTL_MINUTES = 15;
+const SIGN_IN_LINK_TTL_MS = SIGN_IN_LINK_TTL_MINUTES * 60 * 1000;
 
 const localitySchema = z.object({ id: z.string(), name: z.string() }).readonly();
 
-export const profileSchema = z
+const profileSchema = z
   .object({
     /** Only to place the teacher on the calendar and start Google Maps directions. */
-    school: z.object({ street: z.string(), locality: localitySchema.nullable() }).readonly().nullable(),
+    address: z.object({ street: z.string(), locality: localitySchema.nullable() }).readonly().nullable(),
     /** Trams and buses the teacher can take, e.g. "8", "N3". */
     lines: z.array(z.string()).readonly(),
   })
@@ -22,7 +23,14 @@ export const profileSchema = z
 const savedEventSchema = z.object({ eventId: z.string(), title: z.string(), savedAt: z.string() }).readonly();
 
 const messageSchema = z
-  .object({ id: z.string(), from: z.enum(['teacher', 'organizer']), text: z.string(), sentAt: z.string() })
+  .object({
+    id: z.string(),
+    from: z.enum(['teacher', 'organizer']),
+    text: z.string(),
+    sentAt: z.string(),
+    /** The start of another occurrence the conversation moved to with this message. */
+    termStartsAt: z.string().optional(),
+  })
   .readonly();
 
 const conversationSchema = z
@@ -63,9 +71,7 @@ export const teacherDataSchema = z
 export type TeacherData = z.infer<typeof teacherDataSchema>;
 export type TeacherAccount = z.infer<typeof accountSchema>;
 export type TeacherProfile = z.infer<typeof profileSchema>;
-export type SavedEvent = z.infer<typeof savedEventSchema>;
 export type Conversation = z.infer<typeof conversationSchema>;
-export type ConversationMessage = z.infer<typeof messageSchema>;
 
 export const EMPTY_DATA: TeacherData = { accounts: {}, session: null, links: {} };
 
@@ -98,7 +104,7 @@ export function register(data: TeacherData, input: { name: string; email: string
     email: key,
     name: input.name.trim(),
     createdAt: new Date(clock.now()).toISOString(),
-    profile: { school: null, lines: [] },
+    profile: { address: null, lines: [] },
     saved: [],
     conversations: [],
     readNotifications: [],
@@ -151,18 +157,26 @@ export function toggleSaved(data: TeacherData, event: { eventId: string; title: 
 }
 
 /** Prototype: the organizer's automatic answer, until the Studio lets organizers write back. */
-export function sampleReply(conversation: Pick<Conversation, 'listing' | 'organizer'>): string {
+function sampleReply(conversation: Pick<Conversation, 'listing' | 'organizer'>): string {
   return `Dzień dobry, dziękujemy za wiadomość w sprawie „${conversation.listing.event.title}”. Odpowiemy najpóźniej w ciągu dwóch dni roboczych.\n\n${conversation.organizer.name}`;
 }
 
-function withMessage(conversation: Conversation, text: string, clock: Clock): Conversation {
+/** Adds the teacher's message and the organizer's automatic answer; a message about another occurrence moves the conversation to it. */
+function withMessage(conversation: Conversation, text: string, clock: Clock, listing?: OccurrenceListing): Conversation {
   const now = clock.now();
-  const mine = { id: clock.id(), from: 'teacher' as const, text: text.trim(), sentAt: new Date(now).toISOString() };
+  const moved = listing && listing.occurrenceId !== conversation.listing.occurrenceId ? listing : undefined;
+  const mine = {
+    id: clock.id(),
+    from: 'teacher' as const,
+    text: text.trim(),
+    sentAt: new Date(now).toISOString(),
+    ...(moved ? { termStartsAt: moved.startsAt } : {}),
+  };
   const reply = { id: clock.id(), from: 'organizer' as const, text: sampleReply(conversation), sentAt: new Date(now + 1000).toISOString() };
-  return { ...conversation, messages: [...conversation.messages, mine, reply], readAt: mine.sentAt };
+  return { ...conversation, listing: moved ?? conversation.listing, messages: [...conversation.messages, mine, reply], readAt: mine.sentAt };
 }
 
-export type ConversationStart = Pick<Conversation, 'listing' | 'organizer'>;
+type ConversationStart = Pick<Conversation, 'listing' | 'organizer'>;
 
 export function conversationAbout(account: TeacherAccount | null, eventId: string): Conversation | undefined {
   return account?.conversations.find(({ listing }) => listing.event.id === eventId);
@@ -175,12 +189,13 @@ export function startConversation(data: TeacherData, start: ConversationStart, t
   return { data: updateAccount(data, (account) => ({ ...account, conversations: [conversation, ...account.conversations] })), id };
 }
 
-export function sendMessage(data: TeacherData, conversationId: string, text: string, clock: Clock): TeacherData {
+/** A reply, or (with `listing`) another question from the event's contact form, maybe about another occurrence. */
+export function sendMessage(data: TeacherData, conversationId: string, text: string, clock: Clock, listing?: OccurrenceListing): TeacherData {
   return updateAccount(data, (account) => ({
     ...account,
     // The conversation with the newest message goes first
     conversations: [
-      ...account.conversations.filter(({ id }) => id === conversationId).map((conversation) => withMessage(conversation, text, clock)),
+      ...account.conversations.filter(({ id }) => id === conversationId).map((conversation) => withMessage(conversation, text, clock, listing)),
       ...account.conversations.filter(({ id }) => id !== conversationId),
     ],
   }));

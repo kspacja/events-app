@@ -12,9 +12,11 @@
   font-weight: 600;
 }
 
-/* A search result row, here a link to the event page */
-.event {
-  text-decoration: none;
+.term {
+  margin: 0 0 var(--space-1);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .messages {

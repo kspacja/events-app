@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseLines, schoolAddress, sharedLines } from './profile';
+import { parseLines, addressLine, sharedLines } from './profile';
 
-describe('schoolAddress', () => {
+describe('addressLine', () => {
   it('joins the known parts', () => {
-    expect(schoolAddress({ school: { street: 'ul. Szkolna 5', locality: { id: '0986283', name: 'Wrocław' } }, lines: [] })).toBe('ul. Szkolna 5, Wrocław');
-    expect(schoolAddress({ school: { street: ' ', locality: { id: '0986283', name: 'Wrocław' } }, lines: [] })).toBe('Wrocław');
-    expect(schoolAddress({ school: null, lines: [] })).toBeNull();
+    expect(addressLine({ address: { street: 'ul. Szkolna 5', locality: { id: '0986283', name: 'Wrocław' } }, lines: [] })).toBe('ul. Szkolna 5, Wrocław');
+    expect(addressLine({ address: { street: ' ', locality: { id: '0986283', name: 'Wrocław' } }, lines: [] })).toBe('Wrocław');
+    expect(addressLine({ address: null, lines: [] })).toBeNull();
   });
 });
 

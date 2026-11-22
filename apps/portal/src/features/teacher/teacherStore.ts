@@ -31,7 +31,7 @@ export function readTeacherData(): TeacherData {
   return cachedData;
 }
 
-export function writeTeacherData(data: TeacherData) {
+function writeTeacherData(data: TeacherData) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(data));
   } catch {
