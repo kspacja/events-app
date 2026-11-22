@@ -6,7 +6,7 @@ import { TEACHER_LABELS as LABELS } from '../labels';
 import { signOut, type TeacherAccount } from '../teacherData';
 import { updateTeacherData } from '../teacherStore';
 import { useSavedNow } from '../useSavedNow';
-import { CALENDAR_PATH } from '../paths';
+import { CALENDAR_PATH } from '@/features/schools/schoolsHref';
 import { AboutPanel } from './AboutPanel';
 import { AccountGate } from './AccountGate';
 import { DashboardSkeleton } from './AccountSkeletons';

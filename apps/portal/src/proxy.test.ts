@@ -8,6 +8,24 @@ function visit(url: string, cookie = '') {
   return proxy(new NextRequest(url, { headers: cookie ? { cookie } : {} }));
 }
 
+describe('proxy: the home page', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it('redirects to the current month with the Miejscowość in one step', () => {
+    vi.useFakeTimers({ now: new Date('2026-11-18T08:00:00+01:00'), toFake: ['Date'] });
+    vi.stubEnv('API_MOCKING', 'enabled');
+    expect(visit('http://localhost/?wiek=1-3').headers.get('location')).toBe('http://localhost/2026-11?wiek=1-3&miejscowosc=0986283&zasieg=25');
+  });
+
+  it('still redirects to the month when all of Poland was chosen', () => {
+    vi.useFakeTimers({ now: new Date('2026-11-18T08:00:00+01:00'), toFake: ['Date'] });
+    expect(visit('http://localhost/', 'miejscowosc=cala-polska').headers.get('location')).toBe('http://localhost/2026-11');
+  });
+});
+
 describe('proxy: the default Miejscowość', () => {
   afterEach(() => vi.unstubAllEnvs());
 

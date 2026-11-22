@@ -2,9 +2,9 @@ import { SEARCH_LABELS } from '../labels';
 import { BackToCalendar } from './BackToCalendar';
 import styles from './SearchPage.module.css';
 
-/** `inPage`: inside a layout that already has the page's <main> (the month at the root, stage 3.13). */
-export function NotFoundPage({ inPage = false }: { readonly inPage?: boolean }) {
-  const content = (
+/** The 404 text alone, for a layout that already gives the page's <main> (the month at the root, stage 3.13). */
+export function NotFoundContent() {
+  return (
     <div className={styles.inner}>
       <BackToCalendar />
       <header className={styles.header}>
@@ -15,5 +15,12 @@ export function NotFoundPage({ inPage = false }: { readonly inPage?: boolean }) 
       </header>
     </div>
   );
-  return inPage ? content : <main className={styles.page}>{content}</main>;
+}
+
+export function NotFoundPage() {
+  return (
+    <main className={styles.page}>
+      <NotFoundContent />
+    </main>
+  );
 }

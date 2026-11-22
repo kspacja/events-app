@@ -11,7 +11,7 @@ import styles from '@/features/schoolSearch/components/SearchPage.module.css';
 import { countLabel, resultsForLabel, SEARCH_LABELS } from '@/features/schoolSearch/labels';
 import { keywordsHref, KEYWORDS_PARAM, VENUE_PARAM } from '@/features/schoolSearch/searchHref';
 import { loadSearchResults } from '@/features/schoolSearch/searchSource';
-import { SCHOOLS_PATH } from '@/features/schools/schoolsHref';
+import { CALENDAR_PATH } from '@/features/schools/schoolsHref';
 import { parseFilters, placeOf } from '@/features/schools/schoolFilters';
 import { toSearchParams } from '@/lib/searchParams';
 import { BackToCalendar } from '@/features/schoolSearch/components/BackToCalendar';
@@ -46,7 +46,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/szukaj'>)
   }
 
   const keywords = params.get(KEYWORDS_PARAM)?.trim() ?? '';
-  if (keywords.length < SEARCH_QUERY_MIN_LENGTH) redirect(`${SCHOOLS_PATH}/miesiac`);
+  if (keywords.length < SEARCH_QUERY_MIN_LENGTH) redirect(CALENDAR_PATH);
 
   const place = placeOf(parseFilters(params));
   const [listings, locality] = await Promise.all([

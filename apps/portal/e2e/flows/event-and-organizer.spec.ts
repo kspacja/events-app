@@ -53,7 +53,9 @@ test.describe('Strona wydarzenia i Organizatora', () => {
     await expect(upcoming.getByRole('region', { name: 'Listopad 2026' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'O organizatorze' })).toContainText('Lekcje muzealne');
 
-    await page.getByRole('link', { name: 'Wróć do kalendarza' }).click();
+    const back = page.getByRole('link', { name: 'Wróć do kalendarza' });
+    await expect(back).toHaveAttribute('href', '/');
+    await back.click();
     await expect(page).toHaveURL(/\/2026-11\?/);
     await expect(page.getByRole('region', { name: 'Kalendarz miesiąca' })).toBeVisible();
   });

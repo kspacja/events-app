@@ -26,6 +26,12 @@ test.describe('Miesiąc dla szkół', () => {
     await expect(page.getByText('Pokazujemy okolice: Wrocław')).toBeHidden();
   });
 
+  test('strona główna to prawdziwe przekierowanie na bieżący miesiąc z Miejscowością', async ({ page }) => {
+    const response = await page.request.get('/', { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toMatch(/\/2026-11\?miejscowosc=0986283&zasieg=25$/);
+  });
+
   test('stare adresy /dla-szkol prowadzą do miesiąca na stronie głównej, z parametrami', async ({ page }) => {
     await page.goto('/dla-szkol/miesiac/2026-12?miejscowosc=0986283&zasieg=25&wiek=1-3');
     await expect(page).toHaveURL(/\/2026-12\?miejscowosc=0986283&zasieg=25&wiek=1-3$/);

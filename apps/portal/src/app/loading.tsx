@@ -1,16 +1,15 @@
-import { TopBar } from '@/features/events/components/TopBar';
-import { STATE_LABELS } from '@/features/events/labels';
-import styles from './page.module.css';
+import { ResultsSkeleton } from '@/features/schoolSearch/components/ResultsSkeleton';
+import { SchoolsTopBar } from '@/features/schoolSearch/components/SchoolsTopBar';
 
+/**
+ * Until a layout below shows its own skeleton; every page sits under the schools bar now (stage 3.13).
+ * The month's own skeleton needs the month layout's providers, so a plain list stands in.
+ */
 export default function Loading() {
   return (
     <>
-      <TopBar />
-      <main className={styles.page}>
-        <p role="status" className={styles.status}>
-          {STATE_LABELS.loading}
-        </p>
-      </main>
+      <SchoolsTopBar />
+      <ResultsSkeleton />
     </>
   );
 }

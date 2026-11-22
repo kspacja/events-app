@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { CALENDAR_PATH, SIGN_IN_PATH } from '../paths';
+import { CALENDAR_PATH } from '@/features/schools/schoolsHref';
+import { SIGN_IN_PATH } from '../paths';
 import type { TeacherAccount } from '../teacherData';
 import { useTeacher } from '../teacherStore';
 
