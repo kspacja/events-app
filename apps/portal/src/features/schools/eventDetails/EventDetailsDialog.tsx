@@ -10,6 +10,7 @@ import { formatDay, formatLocalTime } from '@/lib/format';
 import { eventPageHref, organizerHref } from '@/features/schoolSearch/searchHref';
 import { SaveButton } from '@/features/eventPage/components/SaveButton';
 import { ContactButton } from '@/features/teacher/components/ContactButton';
+import { YourLines } from '@/features/teacher/components/YourLines';
 import { hasStarted } from '../hasStarted';
 import { eventFacts, formatPrice } from './eventFacts';
 import { closeEventDetails, dropEventParam, EVENT_PARAM } from './eventParam';
@@ -71,31 +72,34 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
 
         <div className={styles.body}>
           <header className={styles.header}>
-            <h2 id={titleId} className={styles.title}>
-              <Link href={eventPageHref(event.id, listing.occurrenceId)} className={styles.titleLink}>
-                {event.title}
-              </Link>
-            </h2>
-            <p className={styles.when}>
-              {day} · <span className={styles.time}>{formatLocalTime(startsAt)}</span>
-              {price ? (
-                <>
-                  {' · '}
-                  <span className={styles.price}>{formatPrice(price)}</span>
-                </>
-              ) : null}
-            </p>
-            <p className={styles.where}>
-              {venue.name}, {venue.address}, {venue.city}
-            </p>
-            {event.organizer ? (
-              <p className={styles.organizer}>
-                {LABELS.organizer}{' '}
-                <Link href={organizerHref(event.organizer.slug)} className={styles.organizerLink}>
-                  {event.organizer.name}
+            <div className={styles.headerMain}>
+              <h2 id={titleId} className={styles.title}>
+                <Link href={eventPageHref(event.id, listing.occurrenceId)} className={styles.titleLink}>
+                  {event.title}
                 </Link>
+              </h2>
+              <p className={styles.when}>
+                {day} · <span className={styles.time}>{formatLocalTime(startsAt)}</span>
+                {price ? (
+                  <>
+                    {' · '}
+                    <span className={styles.price}>{formatPrice(price)}</span>
+                  </>
+                ) : null}
               </p>
-            ) : null}
+              <p className={styles.where}>
+                {venue.name}, {venue.address}, {venue.city}
+              </p>
+              {event.organizer ? (
+                <p className={styles.organizer}>
+                  {LABELS.organizer}{' '}
+                  <Link href={organizerHref(event.organizer.slug)} className={styles.organizerLink}>
+                    {event.organizer.name}
+                  </Link>
+                </p>
+              ) : null}
+            </div>
+            <YourLines eventId={event.id} />
           </header>
 
           {paragraphs.length > 0 ? (

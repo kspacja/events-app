@@ -30,6 +30,8 @@ export const EVENT_PAGE_LABELS = {
   directionsHint: 'Otworzy się w Google Maps, w nowej karcie.',
   yourLine: 'Twoja linia',
   yourLines: (lines: readonly string[]) => `Dojedziesz swoją linią: ${lines.join(', ')}.`,
+  yourLinesTitle: 'Twoje linie',
+  yourLinesNote: 'zatrzymują się w pobliżu',
   similar: 'Podobne wydarzenia',
   map: (venue: string) => `Mapa: ${venue}`,
 } as const;

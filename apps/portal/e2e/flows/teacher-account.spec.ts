@@ -141,6 +141,9 @@ test.describe('Konto nauczyciela', () => {
     await expect(location.getByRole('link', { name: /Wyznacz trasę z Twojego adresu/ })).toHaveAttribute('href', /origin=ul\.\+Szkolna\+5%2C\+Wroc%C5%82aw/);
     await expect(location.getByText('Dojedziesz swoją linią: 10.')).toBeVisible();
 
+    await page.goto(`${MONTH_URL}&wydarzenie=wro-school-museum-2026-11-18`);
+    await expect(page.getByRole('dialog', { name: EVENT_TITLE }).getByText('Dojedziesz swoją linią: 10.')).toBeAttached();
+
     await page.goto('/konto/profil');
     await page.getByRole('button', { name: 'Usuń konto' }).click();
     await page.getByRole('dialog', { name: 'Usuń konto?' }).getByRole('button', { name: 'Tak, usuń konto' }).click();
