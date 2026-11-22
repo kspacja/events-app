@@ -15,7 +15,7 @@ Koniec etapu: **code review w dwóch osiach** całego etapu (Standards + Spec, r
 
 ## Etapy
 
-Na razie (od 2026-11-16) omijamy stronę główną i tydzień `/dla-szkol`; strona dla szkół to widok miesiąca.
+Od 2026-11-22 strona główna to miesiąc dla szkół pod `/RRRR-MM` (etap 3.13); dawna strona główna i tydzień dla szkół leżą bez tras w `app/_odlozone/`.
 
 | Etap | Cel | Status | Szczegóły |
 | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ Na razie (od 2026-11-16) omijamy stronę główną i tydzień `/dla-szkol`; stro
 | 3.10 Wyszukiwarka | pole na zielonym pasku, okno z podpowiedziami (słowa kluczowe w okolicy / w całej Polsce, Organizatorzy, Miejsca), lista wyników `/szukaj`, strona Organizatora (szkic), „Dowiedz się więcej” w oknie Wydarzenia | w toku (na MSW) | [stages/3.10-wyszukiwarka.md](stages/3.10-wyszukiwarka.md) |
 | 3.11 Strona wydarzenia | `/wydarzenie/<id>`: galeria, opis, cele edukacyjne, podstawa programowa, termin i cena, kontakt, FAQ, lokalizacja, podobne wydarzenia | w toku (na MSW) | [stages/3.11-strona-wydarzenia.md](stages/3.11-strona-wydarzenia.md) |
 | 3.12 Konto nauczyciela | rejestracja (nazwa, e-mail) i logowanie linkiem w oknie, Zapisane, kontakt z Organizatorem (Wątki), pulpit, powiadomienia pod dzwonkiem na pasku, profil z adresem i liniami, usunięcie konta; dane w `localStorage` | zrobione (na MSW) | [stages/3.12-konto-nauczyciela.md](stages/3.12-konto-nauczyciela.md) |
+| 3.13 Miesiąc jako strona główna | `/` otwiera bieżący miesiąc dla szkół pod `/RRRR-MM`; stare adresy `/dla-szkol/…` przekierowują; dawna strona główna i tydzień bez tras | w toku (na MSW) | [stages/3.13-miesiac-strona-glowna.md](stages/3.13-miesiac-strona-glowna.md) |
 | Testy e2e i wizualne | Playwright na MSW z zamrożonym czasem: e2e przepływów `/dla-szkol` (miesiąc, okno i strona wydarzenia, Organizator, wyszukiwarka) i zgrubna regresja wizualna całych stron, polska strona 404; uruchamiane lokalnie, bez CI (ADR-0012) | zrobione (na MSW) | [stages/e2e-i-regresja-wizualna.md](stages/e2e-i-regresja-wizualna.md) |
 | 4. Moderacja | `apps/moderation`: kolejka Zgłoszeń i decyzje | odłożony: rola Moderatora jest w Tożsamości (etap 2); `apps/moderation` i jej UI nie budujemy na razie. Do tego czasu Zgłoszenia ze Studio są dopuszczane automatycznie (Zgłoszenie i jego stan zostają w modelu, decyzję podejmuje system) | — |
 | 5. Rekomendacje | `packages/recommendations`, `apps/worker`, Reakcje, `ColdStart` (ADR-0003, 0007) | — | — |
@@ -90,6 +91,7 @@ Plik etapu powstaje, gdy etap rusza: cel, kroki, decyzje, otwarte pytania, kryte
 - Ramka demo „Sprawdź skrzynkę” mówi wprost, że konta z tym adresem nie ma (etap 3.12) — to atrapa e-maila; główny tekst nie zdradza, czy konto istnieje.
 - Zużyty albo wygasły link logowania przy już zalogowanym koncie prowadzi na `/konto` zamiast „Ten link już nie działa” (etap 3.12) — drobiazg.
 - Komunikaty walidacji i przykładowa odpowiedź Organizatora są w `forms.ts` / `teacherData.ts`, nie w `labels.ts` — tak jak komunikaty w `packages/contract` (etap 3.12).
+- Dawna strona główna (afisz tygodnia dla Odbiorcy, zdanie „Pokaż mi …”) i tydzień dla szkół (2026-11-22): kod bez tras w `apps/portal/src/app/_odlozone/`; wracamy, gdy portal znów będzie miał część dla Odbiorców albo widok tygodnia (etap 3.13).
 - Czas dojazdu od szkoły nauczyciela do Miejsca (daleka przyszłość, 2026-11-21): do wyboru usługa — Google Routes API (płatne; regulamin może wymagać mapy Google, a my mamy MapLibre), HERE (komunikacja publiczna, darmowy próg), Jakdojade (bez publicznego API, tylko umowa partnerska), własny OpenTripPlanner na rozkładach GTFS miast albo OSRM/Valhalla dla samochodu. Do sprawdzenia cenniki i regulaminy, gdy wrócimy do tematu; do tego czasu link do Google Maps z celem (etap 3.11).
 - Promowanie wybranych Wydarzeń na stronie Organizatora (wyróżnione na górze listy najbliższych wydarzeń), tylko dla szkół — wartość biznesowa: płatna albo pakietowa widoczność dla instytucji; rozważamy razem z modelem biznesowym (etap 3.10).
 - Szybsze przełączanie tygodni na `/dla-szkol` (produkcyjnie): `experimental.staleTimes.dynamic` (np. 300 s), żeby odwiedzony tydzień wracał z cache przeglądarki, oraz `router.prefetch` dwóch następnych tygodni w `WeekNavigationProvider` (pełne pobranie, 5 min). Szkielet `WeekArea` zostaje na skoki do odległych tygodni. `'use cache'` na `loadWeekSchedule` niepotrzebne: wymaga `cacheComponents`, a dane już cache'uje `fetch` z `revalidate` (ADR-0008).

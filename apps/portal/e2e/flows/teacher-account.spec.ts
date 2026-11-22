@@ -42,7 +42,7 @@ test.describe('Konto nauczyciela', () => {
 
     await page.getByRole('link', { name: new RegExp(NAME) }).click();
     await page.getByRole('button', { name: 'Wyloguj się' }).click();
-    await expect(page).toHaveURL(/\/dla-szkol\/miesiac/);
+    await expect(page).toHaveURL(/\/2026-11\?/);
 
     await page.getByRole('button', { name: 'Zaloguj się' }).click();
     const signIn = page.getByRole('dialog', { name: 'Zaloguj się' });
@@ -145,7 +145,7 @@ test.describe('Konto nauczyciela', () => {
     await page.getByRole('button', { name: 'Usuń konto' }).click();
     await page.getByRole('dialog', { name: 'Usuń konto?' }).getByRole('button', { name: 'Tak, usuń konto' }).click();
 
-    await expect(page).toHaveURL(/\/dla-szkol\/miesiac/);
+    await expect(page).toHaveURL(/\/2026-11\?/);
     await page.getByRole('button', { name: 'Zaloguj się' }).click();
     const signIn = page.getByRole('dialog', { name: 'Zaloguj się' });
     await signIn.getByLabel('E-mail').fill('sp5@szkola.example.pl');

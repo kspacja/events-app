@@ -11,7 +11,14 @@ import { isPastWeek } from '@/features/schools/weekShift';
 import { dayCountsOf } from '@/features/schools/weekCount';
 import { filtersQuery, parseFilters } from '@/features/schools/schoolFilters';
 
-export default async function WeekPage({ params, searchParams }: PageProps<'/dla-szkol/[week]'>) {
+/** Parked without a route (stage 3.13): the schools week. */
+export default async function WeekPage({
+  params,
+  searchParams,
+}: {
+  readonly params: Promise<{ week: string }>;
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { week: raw } = await params;
   const query = filtersQuery(parseFilters(await searchParams));
   const today = currentEventDay(new Date());

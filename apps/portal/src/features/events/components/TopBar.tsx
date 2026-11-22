@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { SCHOOLS_PATH } from '@/features/schools/schoolsHref';
-import { SCHOOLS_LABELS } from '@/features/schools/labels';
 import { UI_LABELS } from '../labels';
 import styles from './TopBar.module.css';
 

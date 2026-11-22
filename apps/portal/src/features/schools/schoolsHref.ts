@@ -1,6 +1,7 @@
 import type { CalendarDay } from '@events/time';
 import type { CalendarMonth } from './monthCalendar';
 
+/** The parked schools week's path (stage 3.13); its links lead to the home page now. */
 export const SCHOOLS_PATH = '/dla-szkol';
 
 /** The schools page for a week (its Monday), with the filters' query and optionally a hash that the week strip reads once. */
@@ -8,7 +9,7 @@ export function schoolsHref(week: CalendarDay, anchor?: string, filtersQuery = '
   return `${SCHOOLS_PATH}/${week}${filtersQuery}${anchor ? `#${anchor}` : ''}`;
 }
 
-/** The month view of the schools page, with the filters' query. */
+/** The schools month, the home page (stage 3.13), with the filters' query. */
 export function schoolsMonthHref(month: CalendarMonth, filtersQuery = ''): string {
-  return `${SCHOOLS_PATH}/miesiac/${month}${filtersQuery}`;
+  return `/${month}${filtersQuery}`;
 }

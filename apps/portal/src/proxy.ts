@@ -41,5 +41,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: '/dla-szkol/miesiac/:path*',
+  // The month is the home page at the root (stage 3.13); only a month path, so other pages keep their own address
+  matcher: '/:month(\\d{4}-\\d{2})',
 };

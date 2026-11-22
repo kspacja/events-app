@@ -54,7 +54,7 @@ test.describe('Strona wydarzenia i Organizatora', () => {
     await expect(page.getByRole('region', { name: 'O organizatorze' })).toContainText('Lekcje muzealne');
 
     await page.getByRole('link', { name: 'Wróć do kalendarza' }).click();
-    await expect(page).toHaveURL(/\/dla-szkol\/miesiac/);
+    await expect(page).toHaveURL(/\/2026-11\?/);
     await expect(page.getByRole('region', { name: 'Kalendarz miesiąca' })).toBeVisible();
   });
 

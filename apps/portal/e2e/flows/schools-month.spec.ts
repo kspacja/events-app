@@ -10,9 +10,9 @@ function dayCell(page: Page, day: string) {
 
 test.describe('Miesiąc dla szkół', () => {
   test('bez Miejscowości w adresie zgaduje ją i prosi o potwierdzenie', async ({ page }) => {
-    await page.goto('/dla-szkol/miesiac');
+    await page.goto('/');
 
-    await expect(page).toHaveURL(/\/dla-szkol\/miesiac\/2026-11\?miejscowosc=0986283&zasieg=25$/);
+    await expect(page).toHaveURL(/\/2026-11\?miejscowosc=0986283&zasieg=25$/);
     await expect(page.getByRole('heading', { name: 'listopad 2026', level: 2 })).toBeVisible();
     const guess = page.getByRole('status').filter({ hasText: 'Pokazujemy okolice: Wrocław' });
     await expect(guess).toBeVisible();
@@ -21,9 +21,19 @@ test.describe('Miesiąc dla szkół', () => {
     await expect(guess).toBeHidden();
 
     // The choice is remembered: the next visit starts in the same place without asking
-    await page.goto('/dla-szkol/miesiac');
+    await page.goto('/');
     await expect(page).toHaveURL(/miejscowosc=0986283&zasieg=25/);
     await expect(page.getByText('Pokazujemy okolice: Wrocław')).toBeHidden();
+  });
+
+  test('stare adresy /dla-szkol prowadzą do miesiąca na stronie głównej, z parametrami', async ({ page }) => {
+    await page.goto('/dla-szkol/miesiac/2026-12?miejscowosc=0986283&zasieg=25&wiek=1-3');
+    await expect(page).toHaveURL(/\/2026-12\?miejscowosc=0986283&zasieg=25&wiek=1-3$/);
+
+    for (const old of ['/dla-szkol', '/dla-szkol/miesiac', '/dla-szkol/2026-11-16']) {
+      await page.goto(old);
+      await expect(page).toHaveURL(/\/2026-11\?/);
+    }
   });
 
   test('pokazuje dzisiejszy dzień i liczbę wydarzeń, przełącza miesiące', async ({ page }) => {
@@ -35,7 +45,7 @@ test.describe('Miesiąc dla szkół', () => {
     await expect(today.getByRole('button', { name: '09:00 Lekcja muzealna: sztuka średniowiecza' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Następny miesiąc' }).first().click();
-    await expect(page).toHaveURL(/\/dla-szkol\/miesiac\/2026-12\?/);
+    await expect(page).toHaveURL(/\/2026-12\?/);
     await expect(page.getByRole('heading', { name: 'grudzień 2026', level: 2 })).toBeVisible();
 
     await page.getByRole('link', { name: 'Poprzedni miesiąc' }).first().click();

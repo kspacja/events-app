@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { proxy } from './proxy';
 
-const MONTH = 'http://localhost/dla-szkol/miesiac/2026-12';
+const MONTH = 'http://localhost/2026-12';
 
 function visit(url: string, cookie = '') {
   return proxy(new NextRequest(url, { headers: cookie ? { cookie } : {} }));

@@ -7,11 +7,10 @@ import { Skeleton } from '@/components/Skeleton';
 import { ResultsList } from '@/features/schoolSearch/components/ResultsList';
 import { eventPageHref } from '@/features/schoolSearch/searchHref';
 import { TEACHER_LABELS as LABELS } from '../labels';
+import { CALENDAR_PATH } from '../paths';
 import type { SavedState } from '../useSavedNow';
 import styles from './Dashboard.module.css';
 import account from './Account.module.css';
-
-const MONTH_PATH = '/dla-szkol/miesiac';
 
 function Content({ saved, today, now }: { readonly saved: SavedState; readonly today: CalendarDay; readonly now: number }) {
   if (saved.status === 'loading') {
@@ -27,7 +26,7 @@ function Content({ saved, today, now }: { readonly saved: SavedState; readonly t
     return (
       <>
         <p className={styles.empty}>{LABELS.noSaved}</p>
-        <Link href={MONTH_PATH} className={account.secondary}>
+        <Link href={CALENDAR_PATH} className={account.secondary}>
           {LABELS.browse}
         </Link>
       </>

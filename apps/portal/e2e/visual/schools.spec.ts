@@ -81,6 +81,12 @@ test.describe('Dla szkół — wygląd', () => {
     await snapshot(page, 'organizer-page');
   });
 
+  test('strona 404 pod nieznanym adresem w korzeniu', async ({ page }) => {
+    await page.goto('/nie-ma-takiej-strony');
+    await expect(page.getByRole('heading', { name: 'Nie ma takiej strony', level: 1 })).toBeVisible();
+    await snapshot(page, 'not-found-root');
+  });
+
   test('strona 404', async ({ page }) => {
     await page.goto('/wydarzenie/nie-ma-takiego');
     await expect(page.getByRole('heading', { name: 'Nie ma takiej strony', level: 1 })).toBeVisible();

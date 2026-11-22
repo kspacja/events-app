@@ -39,7 +39,7 @@ function renderGrid(days: ScheduleDay[]) {
 beforeEach(() => {
   // jsdom does not lay out, so the default number of bars per day applies
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
-  window.history.replaceState(null, '', '/dla-szkol/miesiac/2026-11?wiek=1-3');
+  window.history.replaceState(null, '', '/2026-11?wiek=1-3');
 });
 
 describe('MonthGrid', () => {
@@ -99,7 +99,7 @@ describe('MonthGrid', () => {
   it('switches months from the arrows beside the month name', () => {
     renderGrid([day('2026-11-02', [])]);
 
-    expect(screen.getByRole('link', { name: 'Następny miesiąc' })).toHaveAttribute('href', '/dla-szkol/miesiac/2026-12');
+    expect(screen.getByRole('link', { name: 'Następny miesiąc' })).toHaveAttribute('href', '/2026-12');
     // The current month is the earliest one: the way back is shown, but not a link
     expect(screen.queryByRole('link', { name: 'Poprzedni miesiąc' })).not.toBeInTheDocument();
   });
@@ -113,7 +113,7 @@ describe('MonthGrid', () => {
   });
 
   it('opens the details of the event named in the address', () => {
-    window.history.replaceState(null, '', '/dla-szkol/miesiac/2026-11?wydarzenie=a');
+    window.history.replaceState(null, '', '/2026-11?wydarzenie=a');
     const event = {
       ...listing('a', '2026-11-02T09:00:00Z', 'Lekcja w muzeum'),
       price: { kind: 'free' as const },
@@ -142,7 +142,7 @@ describe('MonthGrid', () => {
   });
 
   it('fades an event that started earlier today and says it has happened', () => {
-    window.history.replaceState(null, '', '/dla-szkol/miesiac/2026-11?wydarzenie=a');
+    window.history.replaceState(null, '', '/2026-11?wydarzenie=a');
     render(
       <OccurrenceSelectionProvider>
         <MonthGrid
@@ -160,7 +160,7 @@ describe('MonthGrid', () => {
   });
 
   it('says a past event has happened instead of offering contact', () => {
-    window.history.replaceState(null, '', '/dla-szkol/miesiac/2026-11?wydarzenie=a');
+    window.history.replaceState(null, '', '/2026-11?wydarzenie=a');
     render(
       <OccurrenceSelectionProvider>
         <MonthGrid month="2026-11" weeks={[[day('2026-11-02', [listing('a', '2026-11-02T09:00:00Z', 'Lekcja w muzeum')])]]} today="2026-11-03" now={Date.parse('2026-11-03T05:00:00+01:00')} />

@@ -20,7 +20,7 @@
 
 1. Commit zmian etapu 3.5 (bez pusha, po zgodzie właściciela repo).
 2. Projekt Vercel: Root Directory, „Include source files outside Root Directory”, zmienne Preview, gałąź `demo`.
-3. Pierwszy deployment Preview; sprawdzenie: strona `/` i `/dla-szkol` pokazują dane z mocka, `/mockServiceWorker.js` zwraca 200.
+3. Pierwszy deployment Preview; sprawdzenie: strona `/` (miesiąc dla szkół, od etapu 3.13) pokazuje dane z mocka, `/mockServiceWorker.js` zwraca 200.
 4. Produkcja: bez zmian w tym etapie.
 
 ## Sprawdzone lokalnie
@@ -31,4 +31,4 @@
 
 ## Kryterium ukończenia
 
-Adres Preview na Vercelu pokazuje stronę główną i `/dla-szkol` na mockach. Produkcja nie serwuje mocka (reguła działa, co potwierdza próba z `VERCEL_ENV=production`). Baza i `apps/api` nie są potrzebne.
+Adres Preview na Vercelu pokazuje stronę główną (miesiąc dla szkół) na mockach. Produkcja nie serwuje mocka (reguła działa, co potwierdza próba z `VERCEL_ENV=production`). Baza i `apps/api` nie są potrzebne.

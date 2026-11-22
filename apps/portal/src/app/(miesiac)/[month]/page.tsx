@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { currentEventDay } from '@events/time';
 import { EmptyInPlace } from '@/features/locality/components/EmptyInPlace';
 import { LocalityProvider } from '@/features/locality/LocalityContext';
@@ -6,14 +6,17 @@ import { findLocality } from '@/features/locality/localitySource';
 import { MapPoints } from '@/features/schools/components/MapDialog';
 import { MonthGrid } from '@/features/schools/components/MonthGrid';
 import { MonthDock } from '@/features/schools/components/MonthDock';
+import { isCalendarMonth } from '@/features/schools/monthCalendar';
 import { monthFromPath } from '@/features/schools/monthParam';
 import { pointsInWeeks, splitPassedWeeks, weekJumpsOf } from '@/features/schools/monthWeeks';
 import { loadMonthSchedule } from '@/features/schools/monthSchedule';
 import { schoolsMonthHref } from '@/features/schools/schoolsHref';
 import { filtersQuery, parseFilters, placeOf, withPlace } from '@/features/schools/schoolFilters';
 
-export default async function MonthPage({ params, searchParams }: PageProps<'/dla-szkol/miesiac/[month]'>) {
+export default async function MonthPage({ params, searchParams }: PageProps<'/[month]'>) {
   const { month: raw } = await params;
+  // At the root, any unknown address lands here: only a month is a page
+  if (!isCalendarMonth(raw)) notFound();
   const filters = parseFilters(await searchParams);
   const query = filtersQuery(filters);
   const moment = new Date();
