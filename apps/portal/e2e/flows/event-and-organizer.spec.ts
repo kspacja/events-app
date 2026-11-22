@@ -27,7 +27,7 @@ test.describe('Strona wydarzenia i Organizatora', () => {
 
     const location = page.getByRole('region', { name: 'Lokalizacja' });
     await expect(location.getByText('pl. Powstańców Warszawy 5')).toBeVisible();
-    await expect(location.getByRole('link', { name: /Wyznacz trasę w Google Maps/ })).toHaveAttribute(
+    await expect(location.getByRole('link', { name: 'Wyznacz trasę' })).toHaveAttribute(
       'href',
       /google\.com\/maps\/dir\/.*destination=51\.11%2C17\.048/,
     );

@@ -531,9 +531,10 @@
 }
 
 /* "Koło nas zatrzymują się:" and the lines as badges, wrapping under the label */
-.line[data-mine] {
-  outline: 2px solid var(--color-logo-dot);
-  outline-offset: 1px;
+/* With lines of the teacher's among them, the other lines step back, so "yours" reads at a glance */
+.lines[data-has-mine] .line:not([data-mine]) {
+  background: var(--color-ground);
+  color: var(--color-text-secondary);
 }
 
 .yourLines {
@@ -576,12 +577,29 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: 40px;
+  /* The signed-in label is longer and may wrap: keep it off the border */
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-lg);
   color: var(--color-text);
   font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
   text-decoration: none;
   transition: border-color 150ms ease;
+}
+
+.directionsBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.directionsHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
 }
 
 .directions:hover {
@@ -595,6 +613,7 @@
 }
 
 .directions svg {
+  flex: none;
   width: 16px;
   height: 16px;
   color: var(--color-text-secondary);

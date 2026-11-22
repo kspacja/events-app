@@ -170,8 +170,14 @@
 .facts {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .facts dt {
@@ -184,24 +190,25 @@
 }
 
 .lines {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-1-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .line {
-  min-width: 28px;
-  padding: 0 var(--space-1-5);
+  min-width: 32px;
+  padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-accent-strong);
   color: var(--color-on-accent);
   font-size: var(--text-sm);
   font-weight: 700;
-  line-height: 24px;
+  line-height: 22px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .profile {

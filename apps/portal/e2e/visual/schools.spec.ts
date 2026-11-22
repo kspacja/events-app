@@ -153,6 +153,21 @@ test.describe('Konto nauczyciela — wygląd', () => {
     await snapshot(page, 'notifications-dialog', { fullPage: false });
   });
 
+  test('strona wydarzenia po zalogowaniu, z adresem i liniami w profilu', async ({ page }) => {
+    await teacherWithContent(page);
+    await page.goto('/konto/profil');
+    const place = page.getByRole('form', { name: 'Adres i dojazd (opcjonalnie)' });
+    await place.getByLabel('Ulica i numer').fill('ul. Szkolna 5');
+    await place.getByLabel('Miejscowość').fill('Wrocław');
+    await page.getByRole('option', { name: /^Wrocław/ }).first().click();
+    await place.getByLabel('Tramwaje i autobusy').fill('10, 8');
+    await place.getByRole('button', { name: 'Zapisz zmiany' }).click();
+    await expect(place.getByText('Zapisano zmiany.')).toBeVisible();
+    await page.goto(EVENT_URL);
+    await expect(page.getByRole('link', { name: /Wyznacz trasę z Twojego adresu/ })).toBeVisible();
+    await snapshot(page, 'event-page-signed-in');
+  });
+
   test('edycja profilu', async ({ page }) => {
     await teacherWithContent(page);
     await page.goto('/konto/profil');

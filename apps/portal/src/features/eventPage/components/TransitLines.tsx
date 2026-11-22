@@ -5,14 +5,14 @@ import { useTeacher } from '@/features/teacher/teacherStore';
 import { EVENT_PAGE_LABELS as LABELS } from '../labels';
 import styles from './EventPage.module.css';
 
-/** The lines stopping near the venue; those the signed-in teacher takes stand out, with a sentence saying so. */
+/** The lines stopping near the venue; those the signed-in teacher takes stay green, the rest go grey, with a sentence saying so. */
 export function TransitLines({ lines }: { readonly lines: readonly string[] }) {
   const teacher = useTeacher();
   const mine = new Set(teacher ? sharedLines(lines, teacher.profile.lines) : []);
   return (
     <>
       <span className={styles.linesLabel}>{LABELS.lines}</span>
-      <ul className={styles.lines}>
+      <ul className={styles.lines} data-has-mine={mine.size > 0 || undefined}>
         {lines.map((line) => (
           <li key={line} className={styles.line} data-mine={mine.has(line) || undefined}>
             {line}
