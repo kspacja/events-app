@@ -22,6 +22,10 @@ export interface SchoolFilter {
   readonly fromListing?: true;
 }
 
+/** A single-option filter: the event page's "special needs" flag, not a school trait. */
+export const SPECIAL_NEEDS_PARAM = 'potrzeby';
+export const SPECIAL_NEEDS_VALUE = 'szczegolne';
+
 export const SCHOOL_FILTERS: readonly SchoolFilter[] = [
   {
     param: 'wiek',
@@ -77,6 +81,12 @@ export const SCHOOL_FILTERS: readonly SchoolFilter[] = [
       { value: 'cykliczne', label: 'cykliczne' },
       { value: 'calodzienne', label: 'całodzienne' },
     ],
+  },
+  {
+    param: SPECIAL_NEEDS_PARAM,
+    label: 'Szczególne potrzeby',
+    placement: 'advanced',
+    options: [{ value: SPECIAL_NEEDS_VALUE, label: 'dla grup ze szczególnymi potrzebami' }],
   },
   {
     param: 'cena',

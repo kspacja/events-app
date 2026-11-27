@@ -1,6 +1,7 @@
 import type { EventPageDetails, VenueTransit } from '@events/contract/event-page';
 import type { OccurrenceListing } from '@events/contract/listing';
 import { sampleImageUrl } from '@events/repo';
+import { SAMPLE_CURRICULUM, SAMPLE_SPECIAL_NEEDS } from './curriculum';
 
 /** Prototype (stage 3.11): what the event page shows beyond the listing; only MSW knows it. */
 
@@ -57,7 +58,8 @@ function generalDetails(listing: OccurrenceListing): EventPageDetails {
   return {
     gallery: galleryFor(listing.event),
     learningGoals: [],
-    specialNeeds: false,
+    curriculum: SAMPLE_CURRICULUM[listing.event.id],
+    specialNeeds: SAMPLE_SPECIAL_NEEDS.has(listing.event.id),
     durationMinutes: 60,
     maxParticipants: 30,
     guardians: '1 opiekun na 15 uczniów · bezpłatnie',
@@ -82,12 +84,6 @@ const OWN_PAGES: Readonly<Record<string, (listing: OccurrenceListing) => EventPa
       'Poznają pojęcia tempa, dynamiki i rytmu.',
       'Spróbują poprowadzić krótki fragment jako dyrygent.',
     ],
-    curriculum: {
-      area: 'Muzyka',
-      grades: 'Przedszkole, klasy 1–6',
-      description: 'Słuchanie muzyki, rozpoznawanie instrumentów, elementy muzyki: tempo, dynamika, rytm.',
-    },
-    specialNeeds: true,
     durationMinutes: 60,
     maxParticipants: 120,
     guardians: '1 opiekun na 10 uczniów · bezpłatnie',
@@ -119,12 +115,6 @@ const OWN_PAGES: Readonly<Record<string, (listing: OccurrenceListing) => EventPa
       'Zobaczą z bliska zwierzęta gospodarskie i dowiedzą się, jak się nimi opiekować.',
       'Poznają drogę od ziarna do chleba.',
     ],
-    curriculum: {
-      area: 'Edukacja przyrodnicza',
-      grades: 'Przedszkole, klasy 1–3',
-      description: 'Poznawanie zwierząt i roślin w gospodarstwie, zmiany w przyrodzie w różnych porach roku.',
-    },
-    specialNeeds: true,
     durationMinutes: 120,
     maxParticipants: 50,
   }),

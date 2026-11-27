@@ -4,8 +4,19 @@ import type { OccurrenceListing, Organizer } from '@events/contract/listing';
 import type { Locality, LocalityId } from '@events/contract/localities';
 import { occurrencesQuerySchema } from '@events/contract/occurrences-http';
 import { eventDayOf, isDayInRange } from '@events/time';
-import { hasFilters, matchesFilters, parseFilters, priceBands, priceModeOf, TRAIT_PARAMS, type FilterSelection } from '@/features/schools/schoolFilters';
+import {
+  hasFilters,
+  matchesFilters,
+  parseFilters,
+  priceBands,
+  priceModeOf,
+  SPECIAL_NEEDS_PARAM,
+  SPECIAL_NEEDS_VALUE,
+  TRAIT_PARAMS,
+  type FilterSelection,
+} from '@/features/schools/schoolFilters';
 import { LOCALITY_PARAM, parsePlace, RADIUS_PARAM, type Place } from '@/features/locality/place';
+import { SAMPLE_SPECIAL_NEEDS } from './curriculum';
 import { eventPageHandler } from './eventPages';
 import { SAMPLE_VENUE_TRANSIT, sampleEventPageDetails } from './eventPageDetails';
 import { kmBetween, localitiesHandlers } from './localities';
@@ -60,6 +71,7 @@ export function occurrencesHandler(
   schoolTraits: Readonly<Record<string, FilterSelection>> = {},
   placeData: PlaceData = { localities: [], venueLocalities: {} },
   organizers: Readonly<Record<string, Organizer>> = {},
+  specialNeeds: ReadonlySet<string> = new Set(),
 ) {
   return http.get(`${eventsApiUrl}/occurrences`, ({ request }) => {
     const params = new URL(request.url).searchParams;
@@ -85,7 +97,14 @@ export function occurrencesHandler(
             isDayInRange(eventDayOf(startsAt), range) &&
             // The price band comes from the listing itself, the other traits only from MSW
             (!hasFilters(filters) ||
-              matchesFilters({ ...(schoolTraits[event.id] ?? NO_TRAITS), cena: priceBands(price, priceModeOf(filters)) }, filters)),
+              matchesFilters(
+                {
+                  ...(schoolTraits[event.id] ?? NO_TRAITS),
+                  cena: priceBands(price, priceModeOf(filters)),
+                  [SPECIAL_NEEDS_PARAM]: specialNeeds.has(event.id) ? [SPECIAL_NEEDS_VALUE] : [],
+                },
+                filters,
+              )),
         ),
     });
   });
@@ -100,6 +119,7 @@ export function createHandlers(eventsApiUrl: string) {
       SAMPLE_SCHOOL_TRAITS,
       { localities: SAMPLE_LOCALITIES, venueLocalities: SAMPLE_VENUE_LOCALITIES },
       SAMPLE_EVENT_ORGANIZERS,
+      SAMPLE_SPECIAL_NEEDS,
     ),
     ...localitiesHandlers(eventsApiUrl, SAMPLE_LOCALITIES),
     ...searchHandlers(eventsApiUrl, SAMPLE_ORGANIZERS, sampleListings, SAMPLE_ORGANIZER_PROFILES),

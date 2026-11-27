@@ -103,6 +103,16 @@ describe('occurrencesHandler', () => {
     });
   });
 
+  it('narrows school listings to those suited to special needs', async () => {
+    const school = (id: string) =>
+      occurrenceListingSchema.parse({ ...LATE_NIGHT, occurrenceId: id, event: { ...LATE_NIGHT.event, id, forSchools: true } });
+    const suited = school('suited');
+    const other = school('other');
+    server.use(occurrencesHandler(TEST_EVENTS_API_URL, () => [suited, other], {}, undefined, {}, new Set(['suited'])));
+
+    expect((await call('?from=2030-01-05&to=2030-01-05&forSchools=true&potrzeby=szczegolne')).body).toEqual({ occurrences: [suited] });
+  });
+
   describe('Miejscowość and Zasięg', () => {
     const at = (id: string, city: string, lat: number, lng: number) =>
       occurrenceListingSchema.parse({ ...LATE_NIGHT, occurrenceId: id, venue: { ...LATE_NIGHT.venue, city, lat, lng } });
