@@ -36,6 +36,10 @@
   --color-ground: #eff1ee;
   --color-rule: #d5d5d5;
   --color-event-bar: var(--color-ground);
+  /* Calendar marks: a holiday's name and number, the stripes and label of a school break */
+  --color-holiday: #b5432a;
+  --color-break-stripe: #f0f3f8;
+  --color-break: #5f7594;
 
   --color-border: #dd9b0e;
   --color-map-water: #bfd7ea;

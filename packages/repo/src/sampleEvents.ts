@@ -1,5 +1,5 @@
 import { eventIdSchema, occurrenceIdSchema, type Category, type Price } from '@events/contract/listing';
-import { addDays, currentEventDay, mondayOf, warsawIsoAt } from '@events/time';
+import { addDays, currentEventDay, diffInDays, mondayOf, warsawIsoAt, type CalendarDay } from '@events/time';
 import { createEventsData, venueId, type EventsData, type Event, type Occurrence, type Venue } from './model';
 import { SAMPLE_DESCRIPTIONS } from './sampleDescriptions';
 import { sampleImageUrl } from './sampleImages';
@@ -182,8 +182,8 @@ const IN_FIRST_WEEK = SAMPLE_EVENTS.filter(({ onlyInWeek = 0 }) => onlyInWeek ==
 export const SAMPLE_GENERAL_OCCURRENCES_IN_FIRST_WEEK = IN_FIRST_WEEK.filter(({ forSchools }) => !forSchools).length;
 export const SAMPLE_SCHOOL_OCCURRENCES_IN_FIRST_WEEK = IN_FIRST_WEEK.filter(({ forSchools }) => forSchools).length;
 
-const GENERATED_WEEKS = 5;
 const DAYS_IN_WEEK = 7;
+const MONTHS_IN_YEAR = 12;
 const MINUTES_PER_HOUR = 60;
 const SKIP_CYCLE = 4;
 const SKIPPED_REMAINDER = 3;
@@ -194,12 +194,25 @@ function minutesOfClock(time: string): number {
 }
 
 function isSkipped(weekIndex: number, templateIndex: number): boolean {
-  return weekIndex > 0 && (weekIndex + templateIndex) % SKIP_CYCLE === SKIPPED_REMAINDER;
+  const remainder = (((weekIndex + templateIndex) % SKIP_CYCLE) + SKIP_CYCLE) % SKIP_CYCLE;
+  return weekIndex !== 0 && remainder === SKIPPED_REMAINDER;
 }
 
-/** Sample data for the current event-day week and the 4 after it, so it never goes stale. */
+/** The last day of the month after the day's month. */
+function endOfNextMonth(day: CalendarDay): CalendarDay {
+  const [year, month] = day.split('-').map(Number);
+  // Month index two ahead, zero-based, is the first day of the month after next
+  const index = year * MONTHS_IN_YEAR + month + 1;
+  const firstAfter = `${Math.floor(index / MONTHS_IN_YEAR)}-${String((index % MONTHS_IN_YEAR) + 1).padStart(2, '0')}-01` as CalendarDay;
+  return addDays(firstAfter, -1);
+}
+
+/** Sample data for every week of the current month and the next one, so it never goes stale; week 0 is the current one. */
 export function createSampleEvents(now: Date): EventsData {
-  const firstMonday = mondayOf(currentEventDay(now));
+  const today = currentEventDay(now);
+  const firstMonday = mondayOf(today);
+  const weeksBack = diffInDays(mondayOf(`${today.slice(0, 7)}-01` as CalendarDay), firstMonday) / DAYS_IN_WEEK;
+  const weeksAhead = diffInDays(firstMonday, mondayOf(endOfNextMonth(today))) / DAYS_IN_WEEK;
 
   const events: Event[] = SAMPLE_EVENTS.map(({ id, title, categories, forSchools = false }, index) => ({
     id: eventIdSchema.parse(id),
@@ -210,7 +223,7 @@ export function createSampleEvents(now: Date): EventsData {
     forSchools,
   }));
 
-  const occurrences = Array.from({ length: GENERATED_WEEKS }, (_, weekIndex) =>
+  const occurrences = Array.from({ length: weeksBack + weeksAhead + 1 }, (_, offset) => offset - weeksBack).map((weekIndex) =>
     SAMPLE_EVENTS.flatMap((template, templateIndex): Occurrence[] => {
       if (template.onlyInWeek === undefined ? isSkipped(weekIndex, templateIndex) : template.onlyInWeek !== weekIndex) return [];
       const day = addDays(firstMonday, weekIndex * DAYS_IN_WEEK + template.dayOffset);

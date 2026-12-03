@@ -76,6 +76,19 @@ describe('createSampleEvents', () => {
     expect(all).toHaveLength(OCCURRENCES_IN_FIVE_WEEKS);
   });
 
+  it('covers every week of the current month and the next one', () => {
+    const days = toListings(createSampleEvents(new Date('2026-12-03T12:00:00Z')))
+      .map(({ startsAt }) => eventDayOf(startsAt))
+      .sort();
+    const weeksWithEvents = new Set(days.map((day) => mondayOf(day)));
+
+    expect(days[0] >= '2026-11-30').toBe(true);
+    expect(days[days.length - 1] <= '2027-01-31').toBe(true);
+    for (let monday = mondayOf('2026-12-01'); monday <= '2027-01-31'; monday = addDays(monday, 7)) {
+      expect(weeksWithEvents.has(monday)).toBe(true);
+    }
+  });
+
   it('puts the Sunday 01:30 stand-up on Saturday', () => {
     const night = listingsIn(data, WEEK).find(({ event }) => event.id === 'krk-latenight');
 

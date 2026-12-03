@@ -63,6 +63,24 @@ describe('MonthGrid', () => {
     expect(notes).toEqual(['brak wydarzeń']);
   });
 
+  it("marks a holiday by name and tints the days of Wrocław's winter break", () => {
+    const { container } = renderGrid([day('2026-11-11', []), day('2027-01-18', []), day('2027-01-19', []), day('2026-11-12', [])]);
+    const dayOf = (date: string) => container.querySelector(`[data-day="${date}"]`)!;
+
+    expect(within(dayOf('2026-11-11') as HTMLElement).getByRole('heading')).toHaveTextContent('Narodowe Święto Niepodległości');
+    expect(dayOf('2026-11-11')).toHaveAttribute('data-holiday', 'true');
+    expect(within(dayOf('2027-01-18') as HTMLElement).getByRole('heading')).toHaveTextContent('Ferie zimowe (Wrocław)');
+    expect(dayOf('2027-01-19')).toHaveAttribute('data-break', 'true');
+    expect(dayOf('2026-11-12')).not.toHaveAttribute('data-break');
+    expect(dayOf('2026-11-12')).not.toHaveAttribute('data-holiday');
+  });
+
+  it('leaves a holiday outside the month unmarked', () => {
+    const { container } = renderGrid([day('2027-01-01', [], false)]);
+
+    expect(container.querySelector('[data-day="2027-01-01"]')).not.toHaveAttribute('data-holiday');
+  });
+
   it('shows as many bars as fit and the rest behind "+N więcej"', () => {
     const many = Array.from({ length: 6 }, (_, i) => listing(`e${i}`, `2026-11-02T0${i}:00:00Z`, `Wydarzenie ${i}`));
     renderGrid([day('2026-11-02', many)]);

@@ -131,6 +131,51 @@
   color: var(--color-accent-strong);
 }
 
+/* School breaks are hatched, unlike the plain weekend; holidays take a red number and name */
+.day[data-break][data-in-month='true'] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-break-stripe) 0 2px,
+    var(--color-bg-weekday) 2px 10px
+  );
+}
+
+.day[data-holiday] time {
+  color: var(--color-holiday);
+}
+
+.note {
+  overflow: hidden;
+  min-width: 0;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day[data-holiday] .note {
+  color: var(--color-holiday);
+}
+
+.day:not([data-holiday])[data-break] .note {
+  padding: 0 var(--space-1-5);
+  border: 1px solid var(--color-break-stripe);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-weekday);
+  color: var(--color-break);
+}
+
+/* Inside a break only the row's first day says which; the rest keep the name for screen readers */
+.note:not([data-starts-row]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* A quiet note under the day's number when it has nothing on */
 .bars:empty[data-empty-note]::before {
   content: attr(data-empty-note);
@@ -374,6 +419,14 @@
   .weekday {
     display: inline;
     text-transform: capitalize;
+  }
+
+  /* Phones list days one by one, so each names its break */
+  .note:not([data-starts-row]) {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
 
   .bar {

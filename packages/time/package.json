@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/time.ts"
+    ".": "./src/time.ts",
+    "./holidays": "./src/holidays.ts"
   },
   "scripts": {
     "lint": "eslint",

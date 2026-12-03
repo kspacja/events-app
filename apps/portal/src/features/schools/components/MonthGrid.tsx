@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CalendarDay } from '@events/time';
+import { dayNoteOn } from '@events/time/holidays';
 import type { OccurrenceId, OccurrenceListing } from '@events/contract/listing';
 import { OccurrenceCard } from '@/features/events/components/OccurrenceCard';
 import { UI_LABELS } from '@/features/events/labels';
@@ -144,6 +145,8 @@ function MonthDay({ scheduleDay, today, now, capacity, narrow, row, upward, sele
   const shown = listings.slice(0, capacity);
   const hidden = listings.length - shown.length;
   const isToday = day === today;
+  // Days of the months around stay plain, as their events do
+  const note = inRange ? dayNoteOn(day) : undefined;
   return (
     <li
       className={styles.day}
@@ -156,6 +159,8 @@ function MonthDay({ scheduleDay, today, now, capacity, narrow, row, upward, sele
       data-selected={selected || undefined}
       data-day={day}
       data-empty={listings.length === 0 || undefined}
+      data-holiday={note?.kind === 'holiday' || undefined}
+      data-break={note?.inBreak || undefined}
       aria-current={isToday ? 'date' : undefined}
     >
       <h3 className={styles.dayHeading}>
@@ -167,6 +172,11 @@ function MonthDay({ scheduleDay, today, now, capacity, narrow, row, upward, sele
         </time>
         <span className="visually-hidden">{formatDay(day, 'EEEE, d MMMM')}</span>
         {isToday ? <span className={styles.today}>{UI_LABELS.today}</span> : null}
+        {note ? (
+          <span className={styles.note} data-starts-row={note.startsRow || undefined} title={note.label}>
+            {note.label}
+          </span>
+        ) : null}
       </h3>
       {/* The note shows in the empty list itself, so it takes none of the room the bars are counted from */}
       <ul className={styles.bars} data-bars data-empty-note={inRange ? MONTH_LABELS.noEvents : undefined}>
