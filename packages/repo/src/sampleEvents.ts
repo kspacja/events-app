@@ -4,6 +4,9 @@ import { createEventsData, venueId, type EventsData, type Event, type Occurrence
 import { SAMPLE_DESCRIPTIONS } from './sampleDescriptions';
 import { sampleImageUrl } from './sampleImages';
 
+/** Bump on a bigger change to the sample catalogue, so analytics can tell data from before and after it. */
+export const SAMPLE_CATALOG_VERSION = '2026-12-06';
+
 const WROCLAW = 'Wrocław';
 
 const MUSIC: Category = { slug: 'music', label: 'Muzyka' };

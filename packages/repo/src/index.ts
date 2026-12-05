@@ -16,6 +16,6 @@ export {
   type Venue,
   type VenueId,
 } from './model';
-export { createSampleEvents } from './sampleEvents';
+export { createSampleEvents, SAMPLE_CATALOG_VERSION } from './sampleEvents';
 export { SAMPLE_LOCALITIES } from './sampleLocalities';
 export { sampleImageUrl } from './sampleImages';

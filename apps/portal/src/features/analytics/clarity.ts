@@ -21,3 +21,8 @@ export function startClarity(projectId: string): void {
   script.src = `https://www.clarity.ms/tag/${encodeURIComponent(projectId)}`;
   document.head.appendChild(script);
 }
+
+/** A custom tag on the recording, e.g. the test participant, so the session can be found in Clarity. */
+export function tagClarity(key: string, value: string): void {
+  window.clarity?.('set', key, value);
+}
