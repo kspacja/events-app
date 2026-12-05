@@ -1,0 +1,69 @@
+# Analityka GA4 przed testami z użytkownikami
+
+**Cel:** przed testami z nauczycielami na mockach wiemy, co robią w portalu: które Wydarzenia oglądają, jaką drogą do nich dochodzą, gdzie odpadają przed kontaktem. Clarity pokazuje, jak to robią; GA4 liczy, co robią.
+
+**Zależy od:** etapów 3.9–3.13 (miesiąc, okno i strona Wydarzenia, wyszukiwarka, konto) i 1.5 (pasek zgody Clarity). Tylko portal; Studio nie.
+
+## Decyzje (podjęte 2026-12-06)
+
+- GA4 działa wszędzie, gdzie jest `GA_MEASUREMENT_ID`; Preview (`demo`, mocki) i Production mają osobne klucze, lokalnie bez klucza nic nie wychodzi. Clarity zostaje tylko na mockach. Każde zdarzenie niesie `data_source` (`mocks` / `api`).
+- Jeden pasek zgody dla Clarity i GA4. Consent Mode v2: domyślnie wszystko `denied`; skrypt GA ładuje się dopiero po „Zgadzam się”. Odpowiedź zostaje w przeglądarce (ten sam klucz co dziś, więc kto już się zgodził, nie dostaje pytania drugi raz).
+- Odsłona przy zmianie ścieżki (zmiana miesiąca to odsłona); zmiany samego query (filtry, `?wydarzenie=`) to zdarzenia. Automatyczne „page changes” GA wyłączone.
+- Typowany `track()`: unia nazw zdarzeń z parametrami; bez zgody nic nie robi.
+- Parametry Wydarzenia przy każdym zdarzeniu o nim: `event_id` (stały slug, nie id Terminu), `occurrence_start` (`RRRR-MM-DD GG:MM`, Warszawa), `event_title` (do 100 znaków), `organizer_name`, `price` (tekst), `price_from` (liczba), `age_groups`, `group_sizes` (przedziały z Cech szkolnych), `special_needs` (`tak` / `nie` / `brak danych`). Tytuł i Organizator idą od razu, żeby raporty czytało się bez dopasowywania; `catalog_version` (stała w `packages/repo`, podbijana przy większej zmianie mocków) oddziela dane sprzed zmiany mocków.
+- `special_needs` dochodzi do listy jako opcjonalne `event.specialNeeds` w kontrakcie; wysyła je tylko MSW, jak Cechy szkolne i Organizatora.
+- Ścieżka wokół jednego Wydarzenia: pierwszy kontakt w sesji zakłada `journey_id` (w `sessionStorage`, osobno dla każdego Wydarzenia); kolejne zdarzenia o nim niosą `journey_id`, `journey_step` i `entry_point`. W GA4: lejek `event_hover` → `event_details_open` → `learn_more_click` → `contact_click`, eksploracja ścieżki, pojedyncza ścieżka po `journey_id`.
+- `event_hover` po 600 ms nad paskiem, raz na Wydarzenie w odsłonie; minione Wydarzenia (bez kafelka) pomijane.
+- Właściwości użytkownika: `signed_in`, `catalog_version`, `test_participant` (z `?uczestnik=`), `traffic_type=internal` (z `?wewnetrzny=1`); `?ga_debug=1` włącza DebugView.
+- Prywatność: bez e-maili, nazw, treści wiadomości, adresów i `user_id`. W `search_term` ciągi jak e-mail albo telefon zastępujemy `[usunięte]`; z wiadomości tylko długość, z profilu tylko nazwy zmienionych pól. Google Signals i personalizacja reklam wyłączone.
+- Zapis Wydarzenia także w kafelku po najechaniu na pasek („frame”), tym samym `SaveButton` co w oknie.
+- Logowanie na mockach: okno pokazuje ten sam przycisk demo co przy rejestracji („Otwórz link z e-maila”); nieznany adres zakłada konto z nazwą z części przed `@`.
+
+## Zdarzenia
+
+| Obszar | Zdarzenie | Parametry (poza Wydarzeniem i ścieżką) |
+| --- | --- | --- |
+| Kalendarz | `month_change` | `direction`, `via` |
+| | `day_open` | `hidden_count` |
+| | `map_open` | — |
+| | `event_hover` | — |
+| Filtry | `filter_change` | `filter`, `value`, `action` |
+| | `filters_clear` | — |
+| | `locality_change` | `radius_km`, `method` |
+| Okno Wydarzenia | `event_details_open` | `source`: `bar` / `frame` / `drawer` / `map` / `search` |
+| | `learn_more_click`, `directions_click` | `source` |
+| Strona Wydarzenia | `gallery_open` | `photo_index` |
+| | `similar_event_click` | — |
+| | `venue_map_open`, `transit_lines_open` | — |
+| | `faq_open` | `question_index` |
+| Wyszukiwarka | `search` | `search_term`, `results_count` |
+| | `search_suggestion_click` | `kind` |
+| Konto | `sign_up` ★, `login`, `logout` | `method` |
+| | `auth_dialog_open` | `reason` |
+| | `save_event` ★, `unsave_event` | `source`: `frame` / `dialog` / `event_page` / `dashboard` |
+| Kontakt | `contact_click` ★ | `source` |
+| | `message_sent` ★ | `message_length` |
+| Pulpit | `saved_event_open` | — |
+| | `conversation_open` | `unread` |
+| | `notifications_open` | `count` |
+| | `notification_click` | `kind` |
+| | `profile_save` | `fields_changed` |
+| | `account_delete` | — |
+
+★ — zdarzenia kluczowe w GA4.
+
+## Kroki
+
+A. Plik etapu, wiersz w roadmapie, ADR-0014.
+B. Wspólny moduł zgody (`features/consent`), pasek dla Clarity i GA4, nowy tekst.
+C. gtag po zgodzie, Consent Mode, odsłony przy zmianie ścieżki, `GA_MEASUREMENT_ID` w konfiguracji.
+D. Typowany `track()`, parametry Wydarzenia, ścieżka, właściwości użytkownika, `special_needs` w kontrakcie i MSW, `catalog_version`.
+E. Zdarzenia: kalendarz, filtry, Miejscowość, wyszukiwarka.
+F. Zdarzenia: okno i strona Wydarzenia; zapis w kafelku.
+G. Zdarzenia: konto, pulpit, kontakt; logowanie demo na mockach.
+H. Parametry testowe, e2e (bez zgody brak żądań do Google, po zgodzie `page_view`), bramki, smoke test.
+I. Instrukcja konfiguracji usługi GA4: wymiary niestandardowe, zdarzenia kluczowe, lejek i eksploracja ścieżki, filtr ruchu wewnętrznego.
+
+## Kryterium ukończenia
+
+Po zgodzie GA4 dostaje odsłony i wszystkie zdarzenia z tabeli z parametrami Wydarzenia i ścieżki (sprawdzone w DebugView); bez zgody nie wychodzi nic; bramki zielone, e2e przechodzą; instrukcja konfiguracji usługi gotowa.
