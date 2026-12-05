@@ -90,6 +90,8 @@ export const listedEventSchema = z
     /** Cechy szkolne, as the schools filters' option values; only MSW sends them for now (stage 3.9). */
     school: schoolTraitsSchema.optional(),
     organizer: organizerSchema.optional(),
+    /** Suited to pupils with special needs; only MSW sends it for now (analytics, ADR-0014). */
+    specialNeeds: z.boolean().optional(),
   })
   .readonly();
 

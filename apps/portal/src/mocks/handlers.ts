@@ -45,6 +45,11 @@ export function withOrganizer(listing: OccurrenceListing, organizer: Organizer |
   return organizer ? { ...listing, event: { ...listing.event, organizer } } : listing;
 }
 
+/** The special-needs flag in the listing, for analytics; left out when MSW was given no set. */
+function withSpecialNeeds(listing: OccurrenceListing, specialNeeds: ReadonlySet<string> | undefined): OccurrenceListing {
+  return specialNeeds ? { ...listing, event: { ...listing.event, specialNeeds: specialNeeds.has(listing.event.id) } } : listing;
+}
+
 /** What MSW needs to match a place: the dictionary and each venue's Miejscowość, keyed by `venue.city`. */
 export interface PlaceData {
   readonly localities: readonly Locality[];
@@ -71,7 +76,7 @@ export function occurrencesHandler(
   schoolTraits: Readonly<Record<string, FilterSelection>> = {},
   placeData: PlaceData = { localities: [], venueLocalities: {} },
   organizers: Readonly<Record<string, Organizer>> = {},
-  specialNeeds: ReadonlySet<string> = new Set(),
+  specialNeeds?: ReadonlySet<string>,
 ) {
   return http.get(`${eventsApiUrl}/occurrences`, ({ request }) => {
     const params = new URL(request.url).searchParams;
@@ -89,6 +94,7 @@ export function occurrencesHandler(
     return HttpResponse.json({
       occurrences: getListings()
         .map((listing) => withOrganizer(withSchoolTraits(listing, schoolTraits[listing.event.id]), organizers[listing.event.id]))
+        .map((listing) => withSpecialNeeds(listing, specialNeeds))
         .filter(found)
         .filter(
           ({ startsAt, event, price, venue }) =>
@@ -101,7 +107,7 @@ export function occurrencesHandler(
                 {
                   ...(schoolTraits[event.id] ?? NO_TRAITS),
                   cena: priceBands(price, priceModeOf(filters)),
-                  [SPECIAL_NEEDS_PARAM]: specialNeeds.has(event.id) ? [SPECIAL_NEEDS_VALUE] : [],
+                  [SPECIAL_NEEDS_PARAM]: specialNeeds?.has(event.id) ? [SPECIAL_NEEDS_VALUE] : [],
                 },
                 filters,
               )),
@@ -127,7 +133,10 @@ export function createHandlers(eventsApiUrl: string) {
       eventsApiUrl,
       () =>
         sampleListings().map((listing) =>
-          withOrganizer(withSchoolTraits(listing, SAMPLE_SCHOOL_TRAITS[listing.event.id]), SAMPLE_EVENT_ORGANIZERS[listing.event.id]),
+          withSpecialNeeds(
+            withOrganizer(withSchoolTraits(listing, SAMPLE_SCHOOL_TRAITS[listing.event.id]), SAMPLE_EVENT_ORGANIZERS[listing.event.id]),
+            SAMPLE_SPECIAL_NEEDS,
+          ),
         ),
       sampleEventPageDetails,
       SAMPLE_VENUE_TRANSIT,

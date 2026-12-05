@@ -110,7 +110,9 @@ describe('occurrencesHandler', () => {
     const other = school('other');
     server.use(occurrencesHandler(TEST_EVENTS_API_URL, () => [suited, other], {}, undefined, {}, new Set(['suited'])));
 
-    expect((await call('?from=2030-01-05&to=2030-01-05&forSchools=true&potrzeby=szczegolne')).body).toEqual({ occurrences: [suited] });
+    expect((await call('?from=2030-01-05&to=2030-01-05&forSchools=true&potrzeby=szczegolne')).body).toEqual({
+      occurrences: [{ ...suited, event: { ...suited.event, specialNeeds: true } }],
+    });
   });
 
   describe('Miejscowość and Zasięg', () => {
