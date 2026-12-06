@@ -63,6 +63,17 @@ describe('ConsentBar', () => {
     expect(screen.getByText(LABELS.statistics)).toBeInTheDocument();
   });
 
+  it('remembers the participant from the first address when the yes comes on a later page', async () => {
+    window.history.replaceState(null, '', '/2026-12?uczestnik=P07');
+    const { unmount } = render(<ConsentBar clarityProjectId={null} ga={GA} />);
+    unmount();
+    window.history.replaceState(null, '', '/szukaj?q=teatr');
+    render(<ConsentBar clarityProjectId={null} ga={GA} />);
+    await userEvent.click(screen.getByRole('button', { name: LABELS.accept }));
+
+    expect(gaCalls()).toContainEqual(['set', 'user_properties', { catalog_version: '2026-12-06', test_participant: 'P07' }]);
+  });
+
   it('marks the test participant and our own visits from the address', async () => {
     window.history.replaceState(null, '', '/2026-12?uczestnik=P03&wewnetrzny=1&ga_debug=1');
     render(<ConsentBar clarityProjectId={null} ga={GA} />);

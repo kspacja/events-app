@@ -26,6 +26,11 @@ export function ConsentBar({ clarityProjectId, ga }: ConsentBarProps) {
   const consent = useConsent();
   const pathname = usePathname();
 
+  // Kept from the first address, so a yes given a few pages later still knows the participant
+  useEffect(() => {
+    readTestParams(window.location.search);
+  }, []);
+
   useEffect(() => {
     if (consent !== 'granted') return;
     const test = readTestParams(window.location.search);
