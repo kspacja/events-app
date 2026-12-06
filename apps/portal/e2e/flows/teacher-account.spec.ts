@@ -72,6 +72,19 @@ test.describe('Konto nauczyciela', () => {
     await expect(page.getByRole('heading', { name: 'Zaloguj się', level: 1 })).toBeVisible();
   });
 
+  test('pierwsze okno logowania wpuszcza od razu na konto demo, także drugi raz na to samo konto', async ({ page }) => {
+    await page.goto(MONTH_URL);
+    await page.getByRole('button', { name: 'Zaloguj się' }).click();
+    await page.getByRole('dialog', { name: 'Zaloguj się' }).getByRole('button', { name: 'Wejdź na konto demo' }).click();
+    await expect(page).toHaveURL(/\/konto$/);
+    await expect(page.getByRole('heading', { name: 'Nauczyciel demo', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Wyloguj się' }).click();
+
+    await page.goto('/logowanie');
+    await page.getByRole('button', { name: 'Wejdź na konto demo' }).click();
+    await expect(page.getByRole('heading', { name: 'Nauczyciel demo', level: 1 })).toBeVisible();
+  });
+
   test('zapisanie wydarzenia bez konta otwiera okno logowania; po zalogowaniu wydarzenie można zapisać', async ({ page }) => {
     await page.goto(EVENT_URL);
     await page.getByRole('button', { name: 'Dodaj do zapisanych' }).click();

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { CheckInbox } from './CheckInbox';
+import { DemoAccount } from './DemoAccount';
 import { RegisterForm } from './RegisterForm';
 import { SignInForm } from './SignInForm';
 import styles from './Account.module.css';
@@ -31,12 +32,14 @@ export function AuthPanel({ heading: Heading, titleId, onLeave }: AuthPanelProps
         <>
           <p className={styles.lead}>{LABELS.signInLead}</p>
           <SignInForm email={step.email} onSent={sent} onRegister={() => setStep({ kind: 'register' })} />
+          <DemoAccount onLeave={onLeave} />
         </>
       ) : null}
       {step.kind === 'register' ? (
         <>
           <p className={styles.lead}>{LABELS.registerLead}</p>
           <RegisterForm onSent={sent} onSignIn={() => setStep({ kind: 'signIn' })} />
+          <DemoAccount onLeave={onLeave} />
         </>
       ) : null}
       {step.kind === 'sent' ? (

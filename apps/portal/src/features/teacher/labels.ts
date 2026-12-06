@@ -20,6 +20,8 @@ export const TEACHER_LABELS = {
   otherEmail: 'Użyj innego adresu',
   demoTitle: 'Wersja demo',
   demoLink: 'Otwórz link z e-maila',
+  demoAccountLead: 'Bez e-maila, na przykładowym koncie nauczyciela.',
+  demoAccount: 'Wejdź na konto demo',
   demoNoAccount: 'Nie ma konta z tym adresem. Na wersji demo założymy je po kliknięciu.',
   signingIn: 'Logowanie…',
   badLinkTitle: 'Ten link już nie działa',
