@@ -18,7 +18,7 @@ Po zapisaniu zrób redeploy. Lokalnie zmienna jest pusta, więc nic nie wychodzi
 - Administracja → Ustawienia danych → Przechowywanie danych: **14 miesięcy**.
 - Administracja → Ustawienia danych → Zbieranie danych: **Google Signals wyłączone**.
 - Strumień danych → Pomiar zaawansowany:
-  - Wyświetlenia stron → Ustawienia zaawansowane: **odznacz „Zmiany na stronie na podstawie zdarzeń historii przeglądania”**. Portal wysyła `page_view` sam przy zmianie ścieżki; zostawione dałoby podwójne odsłony przy każdej zmianie filtra.
+  - **Wyświetlenia stron: wyłącz całe.** Portal wysyła `page_view` sam, także przy pierwszym wejściu (z `data_source`). Włączone dokłada drugą odsłonę na starcie, bez `data_source` i właściwości użytkownika (widać to w żądaniach z produkcji 2026-12-06), a z historią przeglądania także przy każdej zmianie filtra.
   - **Wyszukiwanie w witrynie: wyłącz**. Portal wysyła własne `search` z liczbą wyników.
   - **Interakcje z formularzami: wyłącz**. To szum przy polach filtrów i logowania.
   - Kliknięcia linków wychodzących zostaw: liczą wyjścia do Google Maps.
@@ -33,7 +33,7 @@ Administracja → Definicje niestandardowe → Utwórz wymiar niestandardowy. Na
 
 | Parametr | Proponowana nazwa |
 | --- | --- |
-| `event_id` | Wydarzenie: id |
+| `event_slug` | Wydarzenie: id |
 | `event_title` | Wydarzenie: tytuł |
 | `organizer_name` | Wydarzenie: Organizator |
 | `occurrence_start` | Wydarzenie: termin |

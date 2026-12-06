@@ -90,5 +90,7 @@ describe('ConsentBar', () => {
     const calls = gaCalls();
     expect(calls).toContainEqual(['set', 'user_properties', { catalog_version: '2026-12-06', test_participant: 'P03' }]);
     expect(calls).toContainEqual(['config', 'G-TEST', expect.objectContaining({ traffic_type: 'internal', debug_mode: true })]);
+    // Each event carries them too: gtag did not pass them on from config alone
+    expect(calls).toContainEqual(['event', 'page_view', expect.objectContaining({ data_source: 'mocks', traffic_type: 'internal', debug_mode: true })]);
   });
 });

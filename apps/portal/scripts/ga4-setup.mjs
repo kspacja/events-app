@@ -5,7 +5,8 @@
 const API = 'https://analyticsadmin.googleapis.com/v1beta';
 
 const EVENT_DIMENSIONS = [
-  ['event_id', 'Wydarzenie id'],
+  // Not event_id: gtag reserves it for deduplication and sends it as evnid
+  ['event_slug', 'Wydarzenie id'],
   ['event_title', 'Wydarzenie tytuł'],
   ['organizer_name', 'Wydarzenie Organizator'],
   ['occurrence_start', 'Wydarzenie termin'],

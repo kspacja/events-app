@@ -28,6 +28,6 @@ test.describe('Analityka GA4', () => {
     await page.locator('[data-day] button[id]').first().click();
     await expect(page.getByRole('dialog')).toBeVisible();
     const opened = (await calls()).find(([command, name]) => command === 'event' && name === 'event_details_open');
-    expect(opened?.[2]).toMatchObject({ source: 'bar', journey_step: 1, entry_point: 'bar', event_id: expect.any(String), event_title: expect.any(String) });
+    expect(opened?.[2]).toMatchObject({ source: 'bar', journey_step: 1, entry_point: 'bar', event_slug: expect.any(String), event_title: expect.any(String) });
   });
 });

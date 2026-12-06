@@ -36,8 +36,8 @@ export function trackEvent<Name extends keyof EventEvents>(
   if (readConsent() !== 'granted') return false;
   const start = entry ?? (params as { source: EventSource }).source;
   // The event page carries on a journey handed over by a click in the month; a link or reload starts a new one
-  const restart = name === 'event_page_open' && !takeHandOff(event.event_id);
-  sendToGa(name, { ...event, ...nextJourneyStep(event.event_id, start, restart), ...params });
+  const restart = name === 'event_page_open' && !takeHandOff(event.event_slug);
+  sendToGa(name, { ...event, ...nextJourneyStep(event.event_slug, start, restart), ...params });
   return true;
 }
 

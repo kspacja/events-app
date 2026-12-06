@@ -31,7 +31,7 @@ export function useTrackEvent() {
 
 /** `event_page_open` once per event page; a journey handed over from the month carries on, a link starts one. */
 export function TrackEventPageOpen({ params }: { readonly params: EventParams }) {
-  const eventId = params.event_id;
+  const eventId = params.event_slug;
   useEffect(() => {
     trackEvent('event_page_open', params, {}, 'link');
     // eslint-disable-next-line react-hooks/exhaustive-deps

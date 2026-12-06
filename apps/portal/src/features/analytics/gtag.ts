@@ -12,6 +12,9 @@ export type UserProperties = Readonly<Record<string, string>>;
 // Set before GA starts (e.g. signed in on the first render): handed over when it does
 let pending: Record<string, string> = {};
 
+// gtag left these out of events when they sat only in config, so every event carries them itself
+let shared: Record<string, string | boolean> = {};
+
 export interface GtagOptions {
   readonly measurementId: string;
   /** Sent with every hit, e.g. `data_source`. */
@@ -37,13 +40,12 @@ export function startGtag({ measurementId, defaults, userProperties, debug, traf
   gtag('js', new Date());
   gtag('set', 'user_properties', { ...pending, ...userProperties });
   pending = {};
+  shared = { ...defaults, ...(debug ? { debug_mode: true } : {}), ...(trafficType ? { traffic_type: trafficType } : {}) };
   gtag('config', measurementId, {
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
-    ...defaults,
-    ...(debug ? { debug_mode: true } : {}),
-    ...(trafficType ? { traffic_type: trafficType } : {}),
+    ...shared,
   });
 
   const script = document.createElement('script');
@@ -54,7 +56,7 @@ export function startGtag({ measurementId, defaults, userProperties, debug, traf
 
 /** Sends to GA once it has started; before a yes, or without a measurement id, nothing goes out. */
 export function sendToGa(event: string, params: Readonly<Record<string, unknown>>): void {
-  window.gtag?.('event', event, params);
+  window.gtag?.('event', event, { ...shared, ...params });
 }
 
 export function setUserProperties(properties: UserProperties): void {

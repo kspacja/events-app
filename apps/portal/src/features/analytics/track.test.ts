@@ -37,7 +37,7 @@ afterEach(() => {
 describe('eventParamsOf', () => {
   it('describes the event in readable words, in the filters order', () => {
     expect(eventParamsOf(LISTING)).toEqual({
-      event_id: 'wro-school-museum',
+      event_slug: 'wro-school-museum',
       occurrence_start: '2026-12-09 09:00',
       event_title: 'Lekcja muzealna: sztuka średniowiecza',
       organizer_name: 'Muzeum Sztuki Dawnej',
@@ -92,7 +92,7 @@ describe('track', () => {
   it('starts another event its own journey at its source', () => {
     saveConsent('granted');
     trackEvent('event_details_open', eventParamsOf(LISTING), { source: 'search' });
-    trackEvent('event_details_open', { ...eventParamsOf(LISTING), event_id: 'other' }, { source: 'map' });
+    trackEvent('event_details_open', { ...eventParamsOf(LISTING), event_slug: 'other' }, { source: 'map' });
 
     const [first, second] = sent.map(([, , params]) => params as Record<string, unknown>);
     expect(first).toMatchObject({ entry_point: 'search', journey_step: 1 });

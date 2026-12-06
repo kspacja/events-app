@@ -8,7 +8,7 @@ Portal wysyła do Google Analytics 4 odsłony i nazwane zdarzenia (kliknięcia w
 
 Powód: Clarity (ADR-0011) pokazuje pojedyncze sesje, ale nie liczy lejków ani porównań; OpenTelemetry mierzy system, nie zachowanie. GA4 jest darmowy, ma lejki i eksplorację ścieżek bez własnej hurtowni, a użytkownik ma już usługę.
 
-- Zdarzenia o Wydarzeniu niosą jego czytelne cechy (tytuł, Organizator, termin, cena, grupa wiekowa, liczba osób, szczególne potrzeby) — raporty czyta się bez dopasowywania id; stały `event_id` i `catalog_version` pozwalają porównać dane mimo zmian mocków.
+- Zdarzenia o Wydarzeniu niosą jego czytelne cechy (tytuł, Organizator, termin, cena, grupa wiekowa, liczba osób, szczególne potrzeby) — raporty czyta się bez dopasowywania id; stały `event_slug` i `catalog_version` pozwalają porównać dane mimo zmian mocków.
 - `journey_id` łączy kolejne kroki wokół jednego Wydarzenia (pasek → kafelek → okno → strona → kontakt).
 - Nie wysyłamy e-maili, nazw, treści wiadomości ani `user_id` (RODO, jak w ADR-0011); Google Signals wyłączone.
 - Typowany `track()` jest jedynym miejscem wywołania gtag — zmiana dostawcy to zmiana jednego modułu.

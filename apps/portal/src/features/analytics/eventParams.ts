@@ -7,7 +7,7 @@ import { SCHOOL_FILTERS, TRAIT_PARAMS } from '@/features/schools/schoolFilters';
 import { clipValue, NO_DATA, yesNo } from './values';
 
 /** What GA gets about one event: its readable traits, so reports need no matching of ids. */
-export type EventParams = { readonly event_id: string } & Readonly<Record<string, string | number>>;
+export type EventParams = { readonly event_slug: string } & Readonly<Record<string, string | number>>;
 
 function traitLabels(trait: 'ages' | 'groupSizes', values: readonly string[] | undefined): string {
   const filter = SCHOOL_FILTERS.find(({ param }) => param === TRAIT_PARAMS[trait]);
@@ -18,7 +18,8 @@ function traitLabels(trait: 'ages' | 'groupSizes', values: readonly string[] | u
 /** The event's parameters from a listing: id, occurrence, title, organizer, price, ages, group sizes, special needs. */
 export function eventParamsOf({ event, startsAt, price }: OccurrenceListing): EventParams {
   return {
-    event_id: event.id,
+    // Not event_id: gtag reserves it for deduplication and sends it as evnid
+    event_slug: event.id,
     occurrence_start: `${localDayOf(startsAt)} ${formatLocalTime(startsAt)}`,
     event_title: clipValue(event.title),
     organizer_name: event.organizer ? clipValue(event.organizer.name) : NO_DATA,
