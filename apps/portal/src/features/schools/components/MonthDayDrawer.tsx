@@ -95,7 +95,7 @@ export function MonthDayDrawer({
       <ul ref={listRef} className={styles.list}>
         {listings.map((listing) => (
           <li key={listing.occurrenceId} className={styles.item} data-past={hasStarted(listing.startsAt, now) || undefined}>
-            <OccurrenceCard listing={listing} variant="popup" onSelect={() => openEventDetails(listing.occurrenceId)} />
+            <OccurrenceCard listing={listing} variant="popup" onSelect={() => openEventDetails(listing.occurrenceId, 'drawer')} />
           </li>
         ))}
       </ul>

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { TopProgress } from '@/components/TopProgress';
+import { trackFilterChanges } from '@/features/analytics/filterChanges';
 import { LOCALITY_LABELS, radiusOptionLabel } from '@/features/locality/labels';
 import { useLocality } from '@/features/locality/LocalityContext';
 import { DEFAULT_RADIUS_KM, RADII_KM } from '@/features/locality/place';
@@ -35,6 +36,7 @@ function useFilterNavigation() {
   const [pending, startTransition] = useTransition();
 
   function apply(next: FilterSelection) {
+    trackFilterChanges(selection, next);
     startTransition(() => router.replace(`${pathname}${filtersQuery(next)}`, { scroll: false }));
   }
 

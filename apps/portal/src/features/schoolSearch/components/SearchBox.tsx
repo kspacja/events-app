@@ -14,6 +14,7 @@ import { SEARCH_LABELS as LABELS, searchForLabel } from '../labels';
 import { readRecent, rememberRecent } from '../recentSearches';
 import { keywordsHref, KEYWORDS_PARAM, organizerHref, venueHref } from '../searchHref';
 import styles from './SearchBox.module.css';
+import { track } from '@/features/analytics/track';
 
 const SEARCH_DELAY_MS = 150;
 
@@ -175,6 +176,7 @@ export function SearchBox() {
   }
 
   function choose(option: Option) {
+    track('search_suggestion_click', { kind: option.kind === 'keywords' ? 'keyword' : option.kind });
     if (option.kind === 'keywords' || option.kind === 'recent') setRecent(rememberRecent(option.keywords));
     const href = hrefOf(option, place);
     close();

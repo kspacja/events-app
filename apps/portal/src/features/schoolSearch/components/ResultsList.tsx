@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { OccurrenceListing } from '@events/contract/listing';
+import type { EventSource } from '@/features/analytics/events';
 import { eventDayOf, weekdayIndex, type CalendarDay } from '@events/time';
 import { DAY_SHORT_NAMES } from '@/features/events/labels';
 import { EventDetailsDialog } from '@/features/schools/eventDetails/EventDetailsDialog';
@@ -18,6 +19,8 @@ interface ResultsListProps {
   readonly now: number;
   /** Left out on the organizer's own page, where every row would repeat it. */
   readonly showOrganizer?: boolean;
+  /** Where a click opens the event from, for analytics. */
+  readonly source?: EventSource;
 }
 
 interface MonthGroup {
@@ -108,7 +111,7 @@ export function ResultRowLink({ href, ...row }: ResultRowProps & { readonly href
 }
 
 /** Search results as one card per occurrence, under a heading per month; a row opens the event's details. */
-export function ResultsList({ listings, today, now, showOrganizer = true }: ResultsListProps) {
+export function ResultsList({ listings, today, now, showOrganizer = true, source = 'search' }: ResultsListProps) {
   return (
     <>
       {byMonth(listings).map((group) => (
@@ -125,7 +128,7 @@ export function ResultsList({ listings, today, now, showOrganizer = true }: Resu
                     type="button"
                     className={styles.row}
                     data-past={hasStarted(startsAt, now) || undefined}
-                    onClick={() => openEventDetails(occurrenceId)}
+                    onClick={() => openEventDetails(occurrenceId, source)}
                   >
                     <ResultRowContent listing={listing} today={today} showOrganizer={showOrganizer} />
                   </button>

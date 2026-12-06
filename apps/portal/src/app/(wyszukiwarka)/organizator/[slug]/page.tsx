@@ -125,7 +125,7 @@ export default async function OrganizerPage({ params }: PageProps<'/organizator/
               {SEARCH_LABELS.upcoming}
             </h2>
             {listings.length > 0 ? (
-              <ResultsList listings={listings} today={currentEventDay(moment)} now={moment.getTime()} showOrganizer={false} />
+              <ResultsList listings={listings} today={currentEventDay(moment)} now={moment.getTime()} showOrganizer={false} source="organizer_page" />
             ) : (
               <p className={styles.empty}>{SEARCH_LABELS.empty}</p>
             )}

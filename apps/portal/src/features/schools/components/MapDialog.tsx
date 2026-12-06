@@ -7,6 +7,7 @@ import { MAP_LABELS } from '@/features/events/labels';
 import { useOccurrenceSelection, useOccurrenceSelectionInstructions } from '@/features/events/OccurrenceSelectionProvider';
 import type { MapArea, MapPoint } from '@/features/events/mapView';
 import styles from './MapDialog.module.css';
+import { track } from '@/features/analytics/track';
 
 export interface MapPointsState {
   readonly points: readonly MapPoint[];
@@ -126,7 +127,10 @@ export function MapButton({ variant }: { readonly variant: 'label' | 'icon' | 'd
       type="button"
       className={className}
       aria-label={variant === 'icon' ? MAP_LABELS.open : undefined}
-      onClick={() => setOpen(true)}
+      onClick={() => {
+        track('map_open', { place: 'month' });
+        setOpen(true);
+      }}
     >
       <MapIcon />
       {variant === 'icon' ? null : <span className={styles.buttonLabel}>{MAP_LABELS.open}</span>}

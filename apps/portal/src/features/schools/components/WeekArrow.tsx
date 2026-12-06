@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { track } from '@/features/analytics/track';
 import type { MouseEvent } from 'react';
 import type { CalendarDay } from '@events/time';
 import { CALENDAR_LABELS } from '../labels';
@@ -56,10 +57,12 @@ interface PeriodArrowProps {
   /** Only the sign, small and unframed, for a quiet spot like a caption. */
   readonly subtle?: boolean;
   readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  /** A month arrow: counted in analytics as `month_change` from this place. */
+  readonly trackVia?: 'arrows' | 'dock';
 }
 
 /** A previous/next link for any period: a week, a month. */
-export function PeriodArrow({ direction, href, label, disabled = false, compact = false, subtle = false, onClick }: PeriodArrowProps) {
+export function PeriodArrow({ direction, href, label, disabled = false, compact = false, subtle = false, onClick, trackVia }: PeriodArrowProps) {
   const variant = subtle ? styles.subtle : compact ? styles.compact : styles.arrow;
   const sign = <span className={styles.sign} aria-hidden="true"><Chevron direction={direction} /></span>;
   const text = <span className={compact || subtle ? 'visually-hidden' : styles.label}>{label}</span>;
@@ -74,7 +77,15 @@ export function PeriodArrow({ direction, href, label, disabled = false, compact 
   }
 
   return (
-    <Link href={href} scroll={false} className={variant} onClick={onClick}>
+    <Link
+      href={href}
+      scroll={false}
+      className={variant}
+      onClick={(event) => {
+        if (trackVia) track('month_change', { direction: direction < 0 ? 'previous' : 'next', via: trackVia });
+        onClick?.(event);
+      }}
+    >
       {sign}
       {text}
     </Link>

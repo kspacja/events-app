@@ -15,6 +15,7 @@ import { useLocality } from '../LocalityContext';
 import { DEFAULT_RADIUS_KM, RADII_KM, type Place } from '../place';
 import { guessedLocality, rememberPlace } from '../placeCookies';
 import styles from './LocalityPicker.module.css';
+import { track } from '@/features/analytics/track';
 
 const SEARCH_DELAY_MS = 150;
 // The dropdown's width in CSS and the screen edge it keeps clear of
@@ -144,7 +145,9 @@ export function LocalityPicker({ hrefFor, align = 'start' }: LocalityPickerProps
     dialogRef.current?.close();
   }
 
-  function go(next: Place | null, { keepOpen = false } = {}) {
+  function go(next: Place | null, { keepOpen = false } = {}, method: 'search' | 'geolocation' | 'radius' = 'search') {
+    // -1: the whole of Poland
+    track('locality_change', { radius_km: next?.radiusKm ?? -1, method });
     // Before navigating: with no place in the URL the proxy reads it to keep all of Poland
     rememberPlace(next);
     if (!keepOpen) {
@@ -155,11 +158,11 @@ export function LocalityPicker({ hrefFor, align = 'start' }: LocalityPickerProps
     startTransition(() => router.replace(href, { scroll: false }));
   }
 
-  function choose(chosen: Locality) {
-    go({ localityId: chosen.id, radiusKm: place?.radiusKm ?? DEFAULT_RADIUS_KM });
+  function choose(chosen: Locality, method: 'search' | 'geolocation' = 'search') {
+    go({ localityId: chosen.id, radiusKm: place?.radiusKm ?? DEFAULT_RADIUS_KM }, {}, method);
   }
 
-  const myLocation = useMyLocation(choose);
+  const myLocation = useMyLocation((found) => choose(found, 'geolocation'));
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (options.length === 0) return;
@@ -289,7 +292,7 @@ export function LocalityPicker({ hrefFor, align = 'start' }: LocalityPickerProps
                     type="button"
                     className={styles.radiusOption}
                     aria-pressed={place.radiusKm === radiusKm}
-                    onClick={() => place.radiusKm !== radiusKm && go({ ...place, radiusKm }, { keepOpen: true })}
+                    onClick={() => place.radiusKm !== radiusKm && go({ ...place, radiusKm }, { keepOpen: true }, 'radius')}
                   >
                     {radiusOptionLabel(radiusKm, locality?.name ?? '…')}
                   </button>

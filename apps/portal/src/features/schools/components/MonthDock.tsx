@@ -33,6 +33,7 @@ export function MonthDock({ month, today, filtersQuery, total, jumps }: MonthDoc
             label={CALENDAR_LABELS.previousMonth}
             disabled={month <= monthOf(today)}
             compact
+            trackVia="dock"
           />
           <h2 className={styles.month}>{formatDay(firstDayOf(month), 'LLLL yyyy')}</h2>
           <PeriodArrow
@@ -40,6 +41,7 @@ export function MonthDock({ month, today, filtersQuery, total, jumps }: MonthDoc
             href={schoolsMonthHref(addMonths(month, 1), filtersQuery)}
             label={CALENDAR_LABELS.nextMonth}
             compact
+            trackVia="dock"
           />
         </div>
         {total === null ? (

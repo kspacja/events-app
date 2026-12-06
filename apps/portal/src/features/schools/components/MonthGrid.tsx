@@ -5,6 +5,8 @@ import type { CalendarDay } from '@events/time';
 import { dayNoteOn } from '@events/time/holidays';
 import type { OccurrenceId, OccurrenceListing } from '@events/contract/listing';
 import { OccurrenceCard } from '@/features/events/components/OccurrenceCard';
+import { track } from '@/features/analytics/track';
+import { useHoverTracking } from '@/features/analytics/useHoverTracking';
 import { UI_LABELS } from '@/features/events/labels';
 import type { ScheduleDay } from '@/features/events/schedule';
 import { occurrenceDomId } from '@/features/events/scheduleDom';
@@ -96,22 +98,30 @@ interface MonthBarProps {
 /** "10:00 Title"; hovering or focusing it shows the event's tile, clicking it opens the details. */
 function MonthBar({ listing, alignEnd, upward, past }: MonthBarProps) {
   const tileId = useId();
+  const hover = useHoverTracking(past ? null : listing);
 
   return (
-    <li className={styles.entry} data-align={alignEnd ? 'end' : 'start'} data-upward={upward || undefined} data-past={past || undefined}>
+    <li
+      className={styles.entry}
+      data-align={alignEnd ? 'end' : 'start'}
+      data-upward={upward || undefined}
+      data-past={past || undefined}
+      onMouseEnter={hover.start}
+      onMouseLeave={hover.stop}
+    >
       <button
         type="button"
         id={occurrenceDomId(listing.occurrenceId)}
         className={styles.bar}
         aria-describedby={past ? undefined : tileId}
-        onClick={() => openEventDetails(listing.occurrenceId)}
+        onClick={() => openEventDetails(listing.occurrenceId, 'bar')}
       >
         <span className={styles.time}>{formatLocalTime(listing.startsAt)}</span>{' '}
         <span className={styles.title}>{listing.event.title}</span>
       </button>
       {past ? null : (
         <div id={tileId} className={styles.tile}>
-          <OccurrenceCard listing={listing} variant="popup" onSelect={() => openEventDetails(listing.occurrenceId)} />
+          <OccurrenceCard listing={listing} variant="popup" onSelect={() => openEventDetails(listing.occurrenceId, 'frame')} />
         </div>
       )}
     </li>
@@ -198,7 +208,10 @@ function MonthDay({ scheduleDay, today, now, capacity, narrow, row, upward, sele
             className={styles.more}
             data-more
             aria-expanded={selected}
-            onClick={(event) => onOpen(event.currentTarget, hidden > 0 ? shown.length : null)}
+            onClick={(event) => {
+              track('day_open', { hidden_count: hidden });
+              onOpen(event.currentTarget, hidden > 0 ? shown.length : null);
+            }}
           >
             {hidden > 0 ? `+${hidden} ${MONTH_LABELS.more}` : MONTH_LABELS.showDay}
           </button>
@@ -234,6 +247,7 @@ export function MonthCaption({ month, today, passed = null }: MonthCaptionProps)
           label={CALENDAR_LABELS.previousMonth}
           disabled={month <= monthOf(today)}
           subtle
+          trackVia="arrows"
         />
         {/* The dock's h2 already names the month for screen readers */}
         <span className={styles.monthName} aria-hidden="true">
@@ -244,6 +258,7 @@ export function MonthCaption({ month, today, passed = null }: MonthCaptionProps)
           href={schoolsMonthHref(addMonths(month, 1), filtersQuery)}
           label={CALENDAR_LABELS.nextMonth}
           subtle
+          trackVia="arrows"
         />
       </div>
       {passed ? <p className={styles.passed}>{formatPassedWeeks(passed)}</p> : null}

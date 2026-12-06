@@ -15,6 +15,7 @@ import { CALENDAR_PATH } from '@/features/schools/schoolsHref';
 import { parseFilters, placeOf } from '@/features/schools/schoolFilters';
 import { toSearchParams } from '@/lib/searchParams';
 import { BackToCalendar } from '@/features/schoolSearch/components/BackToCalendar';
+import { TrackSearch } from '@/features/analytics/TrackSearch';
 
 export const metadata: Metadata = { title: SEARCH_LABELS.resultsTitle };
 
@@ -66,6 +67,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/szukaj'>)
             </div>
             <KeywordsPlacePicker keywords={keywords} />
           </header>
+          <TrackSearch term={keywords} resultsCount={listings.length} />
           {listings.length > 0 ? (
             <ResultsList listings={listings} today={today} now={now} />
           ) : place ? (

@@ -27,7 +27,7 @@ export function SimilarEvents({ listings, now }: SimilarEventsProps) {
               listing={listing}
               variant="popup"
               showOnMap={false}
-              onSelect={() => openEventDetails(listing.occurrenceId)}
+              onSelect={() => openEventDetails(listing.occurrenceId, 'similar')}
             />
           </li>
         ))}

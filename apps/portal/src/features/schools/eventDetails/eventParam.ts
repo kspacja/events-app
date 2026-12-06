@@ -1,11 +1,23 @@
 import type { OccurrenceId } from '@events/contract/listing';
+import type { EventSource } from '@/features/analytics/events';
 
 /** `?wydarzenie=<occurrence id>` beside the filters; Next's useSearchParams follows pushState, so the page does not reload. */
 export const EVENT_PARAM = 'wydarzenie';
 
 const OPENED_HERE = 'eventDetails';
 
-export function openEventDetails(occurrenceId: OccurrenceId): void {
+// Where the last opening came from, for the dialog's analytics; a shared link has none
+let pendingSource: EventSource | null = null;
+
+/** The source of the opening the dialog is about to show, once. */
+export function takeOpeningSource(): EventSource | null {
+  const source = pendingSource;
+  pendingSource = null;
+  return source;
+}
+
+export function openEventDetails(occurrenceId: OccurrenceId, source: EventSource): void {
+  pendingSource = source;
   const url = new URL(window.location.href);
   url.searchParams.set(EVENT_PARAM, occurrenceId);
   // A fresh state: copying Next's own keys would make Next take this for its navigation and skip useSearchParams

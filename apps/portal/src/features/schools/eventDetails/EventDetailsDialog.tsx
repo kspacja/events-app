@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -13,7 +13,9 @@ import { ContactButton } from '@/features/teacher/components/ContactButton';
 import { YourLines } from '@/features/teacher/components/YourLines';
 import { hasStarted } from '../hasStarted';
 import { eventFacts, formatPrice } from './eventFacts';
-import { closeEventDetails, dropEventParam, EVENT_PARAM } from './eventParam';
+import { eventParamsOf } from '@/features/analytics/eventParams';
+import { trackEvent } from '@/features/analytics/track';
+import { closeEventDetails, dropEventParam, EVENT_PARAM, takeOpeningSource } from './eventParam';
 import { EVENT_DETAILS_LABELS as LABELS } from './labels';
 import styles from './EventDetailsDialog.module.css';
 
@@ -33,6 +35,14 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
     // An occurrence this month does not show (another month, filtered out): drop it from the address
     if (id && !listing) dropEventParam();
   }, [id, listing]);
+
+  // Once per opening, not per re-render with fresh listings
+  const shownId = listing?.occurrenceId;
+  useEffect(() => {
+    if (!listing) return;
+    trackEvent('event_details_open', eventParamsOf(listing), { source: takeOpeningSource() ?? 'link' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownId]);
 
   if (!listing) return <dialog ref={ref} className={styles.dialog} />;
 
@@ -121,7 +131,11 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
         </div>
 
         <footer className={styles.footer}>
-          <Link href={eventPageHref(event.id, listing.occurrenceId)} className={styles.more}>
+          <Link
+            href={eventPageHref(event.id, listing.occurrenceId)}
+            className={styles.more}
+            onClick={() => trackEvent('learn_more_click', eventParamsOf(listing), { source: 'dialog' })}
+          >
             {LABELS.more}
           </Link>
           {past ? (

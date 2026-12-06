@@ -9,7 +9,9 @@ export type EventSource =
   | 'event_page'
   | 'similar'
   | 'dashboard'
-  | 'organizer_page';
+  | 'organizer_page'
+  /** A shared or reloaded address that opens the event by itself. */
+  | 'link';
 
 /** Events about the site as a whole, with their own parameters. */
 export interface SiteEvents {
@@ -20,7 +22,7 @@ export interface SiteEvents {
   filters_clear: Record<string, never>;
   locality_change: { radius_km: number; method: 'search' | 'geolocation' | 'radius' };
   search: { search_term: string; results_count: number };
-  search_suggestion_click: { kind: 'keyword' | 'organizer' | 'venue' | 'event' };
+  search_suggestion_click: { kind: 'keyword' | 'recent' | 'organizer' | 'venue' };
   sign_up: { method: 'email_link' | 'demo' };
   login: { method: 'email_link' | 'demo' };
   logout: Record<string, never>;
