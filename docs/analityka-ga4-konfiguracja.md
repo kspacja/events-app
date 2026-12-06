@@ -25,6 +25,8 @@ Po zapisaniu zrób redeploy. Lokalnie zmienna jest pusta, więc nic nie wychodzi
 
 ## 3. Wymiary i dane niestandardowe
 
+Punkty 3 i 4 zakłada skrypt `apps/portal/scripts/ga4-setup.mjs` (Admin API; token z [OAuth Playground](https://developers.google.com/oauthplayground), zakres `analytics.edit`): `GA_ADMIN_TOKEN=… node apps/portal/scripts/ga4-setup.mjs <numer usługi>` pokazuje braki, z `--apply` je zakłada. Nazwy w skrypcie są bez dwukropków i nawiasów. Ręcznie:
+
 Administracja → Definicje niestandardowe → Utwórz wymiar niestandardowy. Nazwa wymiaru może być polska, parametr musi być dokładnie taki jak w tabeli.
 
 **Zakres: zdarzenie**
@@ -82,7 +84,7 @@ To 24 wymiary zdarzeń z 50, 3 z 25 dla użytkownika i 9 danych z 50 w wersji da
 
 ## 4. Zdarzenia kluczowe
 
-Administracja → Zdarzenia kluczowe → Nowe zdarzenie kluczowe (albo przełącznik przy zdarzeniu, gdy już przyszło): **`contact_click`**, **`message_sent`**, **`save_event`**, **`sign_up`**.
+Administracja → Zdarzenia kluczowe → Nowe zdarzenie kluczowe (albo przełącznik przy zdarzeniu, gdy już przyszło): **`directions_click`**, **`message_sent`**, **`save_event`**, **`sign_up`**. `contact_click` nie jest kluczowe: prawie dubluje `message_sent`, a odpadanie w formularzu widać w lejku. Trasa do Miejsca to sygnał planowania wyjścia, także bez konta.
 
 ## 5. Nasz ruch poza raportami
 
