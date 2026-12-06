@@ -14,6 +14,7 @@ import { YourLines } from '@/features/teacher/components/YourLines';
 import { hasStarted } from '../hasStarted';
 import { eventFacts, formatPrice } from './eventFacts';
 import { eventParamsOf } from '@/features/analytics/eventParams';
+import { handOffJourney } from '@/features/analytics/journey';
 import { trackEvent } from '@/features/analytics/track';
 import { TrackedEvent } from '@/features/analytics/TrackedEvent';
 import { closeEventDetails, dropEventParam, EVENT_PARAM, takeOpeningSource } from './eventParam';
@@ -48,6 +49,7 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
   if (!listing) return <dialog ref={ref} className={styles.dialog} />;
 
   const { event, venue, startsAt, price } = listing;
+  const eventParams = eventParamsOf(listing);
   const day = formatDay(localDayOf(startsAt), 'EEEE, d MMMM');
   const paragraphs = event.description?.split(/\n\s*\n/) ?? [];
   const past = hasStarted(startsAt, now);
@@ -85,7 +87,7 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
           <header className={styles.header}>
             <div className={styles.headerMain}>
               <h2 id={titleId} className={styles.title}>
-                <Link href={eventPageHref(event.id, listing.occurrenceId)} className={styles.titleLink}>
+                <Link href={eventPageHref(event.id, listing.occurrenceId)} className={styles.titleLink} onClick={() => handOffJourney(event.id)}>
                   {event.title}
                 </Link>
               </h2>
@@ -135,14 +137,17 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
           <Link
             href={eventPageHref(event.id, listing.occurrenceId)}
             className={styles.more}
-            onClick={() => trackEvent('learn_more_click', eventParamsOf(listing), { source: 'dialog' })}
+            onClick={() => {
+              trackEvent('learn_more_click', eventParams, { source: 'dialog' });
+              handOffJourney(event.id);
+            }}
           >
             {LABELS.more}
           </Link>
           {past ? (
             <p className={styles.past}>{LABELS.past}</p>
           ) : (
-            <TrackedEvent params={eventParamsOf(listing)} source="dialog">
+            <TrackedEvent params={eventParams} source="dialog">
               <SaveButton eventId={event.id} title={event.title} className={styles.save} labelClassName={styles.saveLabel} />
               <ContactButton listing={listing} className={styles.contact} label={LABELS.contact} />
             </TrackedEvent>

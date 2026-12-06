@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { eventIdSchema, occurrenceIdSchema, type OccurrenceListing } from '@events/contract/listing';
 import { saveConsent } from './consent';
-import { eventParamsOf, savedEventParams } from './eventParams';
+import { eventParamsOf } from './eventParams';
+import { handOffJourney } from './journey';
 import { track, trackEvent } from './track';
 
 const LISTING: OccurrenceListing = {
@@ -63,7 +64,7 @@ describe('eventParamsOf', () => {
 describe('track', () => {
   it('sends nothing before a yes', () => {
     track('filters_clear', {});
-    trackEvent('event_hover', eventParamsOf(LISTING), {});
+    expect(trackEvent('event_hover', eventParamsOf(LISTING), {}, 'bar')).toBe(false);
 
     expect(sent).toEqual([]);
   });
@@ -77,9 +78,9 @@ describe('track', () => {
 
   it('numbers the steps of one journey and keeps where it started', () => {
     saveConsent('granted');
-    trackEvent('event_hover', eventParamsOf(LISTING), {});
+    trackEvent('event_hover', eventParamsOf(LISTING), {}, 'bar');
     trackEvent('event_details_open', eventParamsOf(LISTING), { source: 'frame' });
-    trackEvent('save_event', savedEventParams('wro-school-museum', 'Lekcja'), { source: 'dashboard' });
+    trackEvent('save_event', eventParamsOf(LISTING), { source: 'dialog' });
 
     const steps = sent.map(([, , params]) => params as Record<string, unknown>);
     expect(steps.map(({ journey_step }) => journey_step)).toEqual([1, 2, 3]);
@@ -97,5 +98,18 @@ describe('track', () => {
     expect(first).toMatchObject({ entry_point: 'search', journey_step: 1 });
     expect(second).toMatchObject({ entry_point: 'map', journey_step: 1 });
     expect(first.journey_id).not.toBe(second.journey_id);
+  });
+
+  it('carries the journey onto the event page after a click in the month, and starts a new one from a link', () => {
+    saveConsent('granted');
+    trackEvent('event_details_open', eventParamsOf(LISTING), { source: 'bar' });
+    handOffJourney(LISTING.event.id);
+    trackEvent('event_page_open', eventParamsOf(LISTING), {}, 'link');
+    trackEvent('event_page_open', eventParamsOf(LISTING), {}, 'link');
+
+    const [dialog, handedOver, fromLink] = sent.map(([, , params]) => params as Record<string, unknown>);
+    expect(handedOver).toMatchObject({ journey_id: dialog.journey_id, journey_step: 2, entry_point: 'bar' });
+    expect(fromLink).toMatchObject({ journey_step: 1, entry_point: 'link' });
+    expect(fromLink.journey_id).not.toBe(dialog.journey_id);
   });
 });

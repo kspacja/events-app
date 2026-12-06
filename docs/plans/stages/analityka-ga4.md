@@ -18,6 +18,7 @@
 - Prywatność: bez e-maili, nazw, treści wiadomości, adresów i `user_id`. W `search_term` ciągi jak e-mail albo telefon zastępujemy `[usunięte]`; z wiadomości tylko długość, z profilu tylko nazwy zmienionych pól. Google Signals i personalizacja reklam wyłączone.
 - Zapis Wydarzenia także w kafelku po najechaniu na pasek („frame”), tym samym `SaveButton` co w oknie.
 - Zmiany przy implementacji (2026-12-06): mapa Miejsca i linie komunikacji na stronie Wydarzenia nie mają kliknięcia „otwórz”, więc zamiast `venue_map_open`, `transit_lines_open` i `faq_open` jest `fold_open` (sekcje zwijane: praktyczne, dostępność, FAQ); klik w podobne Wydarzenie to `event_details_open` ze `source: similar`; doszły `event_page_open` i `video_open`.
+- Po przeglądzie (2026-12-06): moduł zgody i analityki to jeden `features/analytics` (nie osobny `features/consent`). `filters_clear` to przycisk „Wyczyść”; odznaczenie opcji, także ostatniej, to `filter_change`. `contact_click` tylko zalogowanym (niezalogowany daje samo `auth_dialog_open`). `saved_event_open` przy każdym otwarciu z pulpitu, z pełnymi parametrami; nadchodzące otwierają też okno (`event_details_open`, `source: dashboard`). `message_sent` niesie `source`. `map_open` ma `place`, `radius_km: -1` to cała Polska. `event_page_open` kontynuuje ścieżkę tylko po kliknięciu „Więcej informacji” albo tytułu w oknie.
 - Logowanie na mockach: okno pokazuje ten sam przycisk demo co przy rejestracji („Otwórz link z e-maila”); nieznany adres zakłada konto z nazwą z części przed `@`.
 
 ## Zdarzenia
@@ -26,12 +27,12 @@
 | --- | --- | --- |
 | Kalendarz | `month_change` | `direction`, `via` |
 | | `day_open` | `hidden_count` |
-| | `map_open` | — |
+| | `map_open` | `place` |
 | | `event_hover` | — |
 | Filtry | `filter_change` | `filter`, `value`, `action` |
 | | `filters_clear` | — |
 | | `locality_change` | `radius_km`, `method` |
-| Okno Wydarzenia | `event_details_open` | `source`: `bar` / `frame` / `drawer` / `search` / `similar` / `organizer_page` / `link` |
+| Okno Wydarzenia | `event_details_open` | `source`: `bar` / `frame` / `drawer` / `search` / `similar` / `organizer_page` / `dashboard` / `link` |
 | | `learn_more_click`, `directions_click` | `source` |
 | Strona Wydarzenia | `event_page_open` | — (ścieżka z miesiąca trwa dalej, link zaczyna nową) |
 | | `gallery_open` | `photo_index` |
@@ -40,10 +41,10 @@
 | Wyszukiwarka | `search` | `search_term`, `results_count` |
 | | `search_suggestion_click` | `kind` |
 | Konto | `sign_up` ★, `login`, `logout` | `method` |
-| | `auth_dialog_open` | `reason` |
+| | `auth_dialog_open` | `reason`: `save` / `contact` / `bar` |
 | | `save_event` ★, `unsave_event` | `source`: `frame` / `dialog` / `event_page` / `dashboard` |
 | Kontakt | `contact_click` ★ | `source` |
-| | `message_sent` ★ | `message_length` |
+| | `message_sent` ★ | `message_length`, `source` |
 | Pulpit | `saved_event_open` | — |
 | | `conversation_open` | `unread` |
 | | `notifications_open` | `count` |

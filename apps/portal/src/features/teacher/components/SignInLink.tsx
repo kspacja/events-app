@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { takeLoginMethod } from '@/features/analytics/loginMethod';
+import { track } from '@/features/analytics/track';
 import { placeCalendarAtAddress } from '../calendarPlace';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { ACCOUNT_PATH, SIGN_IN_PATH } from '../paths';
 import { consumeSignInLink, signedIn } from '../teacherData';
 import { browserClock, updateTeacherData, useTeacherData } from '../teacherStore';
 import styles from './Account.module.css';
-import { track } from '@/features/analytics/track';
 
 /** The page the e-mail link opens: signs in once, then goes to the account page. */
 export function SignInLink({ token }: { readonly token: string }) {
@@ -27,7 +28,7 @@ export function SignInLink({ token }: { readonly token: string }) {
   useEffect(() => {
     if (!teacher || left.current) return;
     left.current = true;
-    track('login', { method: 'email_link' });
+    track('login', { method: takeLoginMethod() });
     placeCalendarAtAddress(teacher);
     router.replace(ACCOUNT_PATH);
   }, [teacher, router]);

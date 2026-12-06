@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { saveConsent } from './consent';
 import { filterChanges, trackFilterChanges } from './filterChanges';
-import { scrubSearchTerm } from './TrackSearch';
 
 const sent: unknown[][] = [];
 
@@ -27,21 +26,28 @@ describe('filterChanges', () => {
 });
 
 describe('trackFilterChanges', () => {
-  it('sends one filters_clear when several filters go at once', () => {
-    trackFilterChanges({ wiek: ['1-3'], grupa: ['do-30'] }, {});
+  it('sends one filters_clear for the clear button, however many options go', () => {
+    trackFilterChanges({ wiek: ['1-3'], grupa: ['do-30'] }, {}, true);
+    trackFilterChanges({ wiek: ['1-3'] }, {}, true);
 
-    expect(sent).toEqual([['event', 'filters_clear', {}]]);
+    expect(sent).toEqual([
+      ['event', 'filters_clear', {}],
+      ['event', 'filters_clear', {}],
+    ]);
+  });
+
+  it('sends each unticked option as filter_change, even the last one', () => {
+    trackFilterChanges({ wiek: ['1-3', '4-6'] }, {});
+
+    expect(sent).toEqual([
+      ['event', 'filter_change', { filter: 'wiek', value: '1-3', action: 'remove' }],
+      ['event', 'filter_change', { filter: 'wiek', value: '4-6', action: 'remove' }],
+    ]);
   });
 
   it('sends a new radius as locality_change', () => {
     trackFilterChanges({ zasieg: ['25'] }, { zasieg: ['50'] });
 
     expect(sent).toEqual([['event', 'locality_change', { radius_km: 50, method: 'radius' }]]);
-  });
-});
-
-describe('scrubSearchTerm', () => {
-  it('keeps the words and drops emails and phone numbers', () => {
-    expect(scrubSearchTerm('teatr jan.kowalski@szkola.pl 600 123 456 lalki')).toBe('teatr [usunięte] [usunięte] lalki');
   });
 });

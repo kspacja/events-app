@@ -21,6 +21,8 @@ interface ResultsListProps {
   readonly showOrganizer?: boolean;
   /** Where a click opens the event from, for analytics. */
   readonly source?: EventSource;
+  /** Called before the details open, e.g. for the dashboard's own event. */
+  readonly onOpen?: (listing: OccurrenceListing) => void;
 }
 
 interface MonthGroup {
@@ -111,7 +113,7 @@ export function ResultRowLink({ href, ...row }: ResultRowProps & { readonly href
 }
 
 /** Search results as one card per occurrence, under a heading per month; a row opens the event's details. */
-export function ResultsList({ listings, today, now, showOrganizer = true, source = 'search' }: ResultsListProps) {
+export function ResultsList({ listings, today, now, showOrganizer = true, source = 'search', onOpen }: ResultsListProps) {
   return (
     <>
       {byMonth(listings).map((group) => (
@@ -128,7 +130,10 @@ export function ResultsList({ listings, today, now, showOrganizer = true, source
                     type="button"
                     className={styles.row}
                     data-past={hasStarted(startsAt, now) || undefined}
-                    onClick={() => openEventDetails(occurrenceId, source)}
+                    onClick={() => {
+                      onOpen?.(listing);
+                      openEventDetails(occurrenceId, source);
+                    }}
                   >
                     <ResultRowContent listing={listing} today={today} showOrganizer={showOrganizer} />
                   </button>

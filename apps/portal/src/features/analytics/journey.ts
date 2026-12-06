@@ -37,10 +37,23 @@ function newId(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
-/** The next step of the visitor's journey around one event; the first touch in the tab starts it at `source`. */
-export function nextJourneyStep(eventId: string, source: EventSource): JourneyParams {
+let handedOff: string | null = null;
+
+/** A click that opens the event page in this tab: the page carries the journey on. */
+export function handOffJourney(eventId: string): void {
+  handedOff = eventId;
+}
+
+export function takeHandOff(eventId: string): boolean {
+  const taken = handedOff === eventId;
+  handedOff = null;
+  return taken;
+}
+
+/** The next step of the visitor's journey around one event; the first touch in the tab, or a restart, starts it at `source`. */
+export function nextJourneyStep(eventId: string, source: EventSource, restart = false): JourneyParams {
   const journeys = load();
-  const before = journeys[eventId];
+  const before = restart ? undefined : journeys[eventId];
   const journey: Journey = before ? { ...before, step: before.step + 1 } : { id: newId(), step: 1, entry: source };
   save({ ...journeys, [eventId]: journey });
   return { journey_id: journey.id, journey_step: journey.step, entry_point: journey.entry };

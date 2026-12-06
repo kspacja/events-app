@@ -48,6 +48,14 @@ describe('ConsentBar', () => {
     expect(screen.queryByRole('button', { name: LABELS.accept })).not.toBeInTheDocument();
   });
 
+  it('sends no second page view when the layout hands over the same settings anew', async () => {
+    const { rerender } = render(<ConsentBar clarityProjectId={null} ga={GA} />);
+    await userEvent.click(screen.getByRole('button', { name: LABELS.accept }));
+    rerender(<ConsentBar clarityProjectId={null} ga={{ ...GA }} />);
+
+    expect(gaCalls().filter(([command, name]) => command === 'event' && name === 'page_view')).toHaveLength(1);
+  });
+
   it('sends nothing after a no', async () => {
     render(<ConsentBar clarityProjectId="abc123" ga={GA} />);
     await userEvent.click(screen.getByRole('button', { name: LABELS.decline }));

@@ -2,17 +2,20 @@
 
 import Link from 'next/link';
 import { Suspense } from 'react';
+import type { OccurrenceListing } from '@events/contract/listing';
 import type { CalendarDay } from '@events/time';
 import { Skeleton } from '@/components/Skeleton';
 import { ResultsList } from '@/features/schoolSearch/components/ResultsList';
 import { eventPageHref } from '@/features/schoolSearch/searchHref';
-import { TEACHER_LABELS as LABELS } from '../labels';
 import { CALENDAR_PATH } from '@/features/schools/schoolsHref';
+import { eventParamsOf } from '@/features/analytics/eventParams';
+import { trackEvent } from '@/features/analytics/track';
+import { TEACHER_LABELS as LABELS } from '../labels';
 import type { SavedState } from '../useSavedNow';
 import styles from './Dashboard.module.css';
 import account from './Account.module.css';
-import { trackEvent } from '@/features/analytics/track';
-import { savedEventParams } from '@/features/analytics/eventParams';
+
+const trackSavedOpen = (listing: OccurrenceListing) => trackEvent('saved_event_open', eventParamsOf(listing), {}, 'dashboard');
 
 function Content({ saved, today, now }: { readonly saved: SavedState; readonly today: CalendarDay; readonly now: number }) {
   if (saved.status === 'loading') {
@@ -41,7 +44,7 @@ function Content({ saved, today, now }: { readonly saved: SavedState; readonly t
       {upcoming.length > 0 ? (
         // The rows open the event details, which read the address
         <Suspense fallback={null}>
-          <ResultsList listings={upcoming} today={today} now={now} source="dashboard" />
+          <ResultsList listings={upcoming} today={today} now={now} source="dashboard" onOpen={trackSavedOpen} />
         </Suspense>
       ) : null}
       {over.length > 0 ? (
@@ -53,7 +56,7 @@ function Content({ saved, today, now }: { readonly saved: SavedState; readonly t
                 <Link
                   href={eventPageHref(eventId)}
                   className={account.link}
-                  onClick={() => trackEvent('saved_event_open', savedEventParams(eventId, last.event.title), {}, 'dashboard')}
+                  onClick={() => trackSavedOpen(last)}
                 >
                   {last.event.title}
                 </Link>

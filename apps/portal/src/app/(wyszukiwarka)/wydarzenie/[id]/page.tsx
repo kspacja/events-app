@@ -86,11 +86,11 @@ export default async function EventPage({ params, searchParams }: PageProps<'/wy
   // Each photo once: thumbnails are keyed by their address
   const photos = [...new Set([event.imageUrl, ...(details?.gallery ?? [])])].filter((url): url is string => Boolean(url));
   const paragraphs = event.description?.split(/\n\s*\n/) ?? [];
-  const tracked = eventParamsOf(current);
+  const eventParams = eventParamsOf(current);
 
   return (
-    <TrackedEvent params={tracked} source="event_page">
-      <TrackEventPageOpen params={tracked} />
+    <TrackedEvent params={eventParams} source="event_page">
+      <TrackEventPageOpen params={eventParams} />
       <main className={styles.page}>
         <div className={styles.inner}>
           <nav aria-label={LABELS.breadcrumbs} className={styles.breadcrumbs}>

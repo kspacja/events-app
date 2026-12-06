@@ -41,7 +41,7 @@ export function ConversationView({ conversation, today }: { readonly conversatio
     }
     setError(undefined);
     updateTeacherData((data) => sendMessage(data, conversation.id, message.text, browserClock));
-    trackEvent('message_sent', eventParamsOf(conversation.listing), { message_length: message.text.length }, 'dashboard');
+    trackEvent('message_sent', eventParamsOf(conversation.listing), { message_length: message.text.length, source: 'dashboard' });
     form.reset();
   }
 

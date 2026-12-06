@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { track } from '@/features/analytics/track';
 import type { MouseEvent } from 'react';
 import type { CalendarDay } from '@events/time';
+import type { SiteEvents } from '@/features/analytics/events';
+import { track } from '@/features/analytics/track';
 import { CALENDAR_LABELS } from '../labels';
 import { schoolsHref } from '../schoolsHref';
 import { useFiltersQuery } from '../filtersQueryContext';
@@ -58,7 +59,7 @@ interface PeriodArrowProps {
   readonly subtle?: boolean;
   readonly onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   /** A month arrow: counted in analytics as `month_change` from this place. */
-  readonly trackVia?: 'arrows' | 'dock';
+  readonly trackVia?: SiteEvents['month_change']['via'];
 }
 
 /** A previous/next link for any period: a week, a month. */

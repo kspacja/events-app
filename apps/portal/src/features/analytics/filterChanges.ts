@@ -24,12 +24,12 @@ export function filterChanges(before: FilterSelection, after: FilterSelection): 
   });
 }
 
-/** One `filters_clear` when the change empties the filters, otherwise a `filter_change` per option; a new radius as `locality_change`. */
-export function trackFilterChanges(before: FilterSelection, after: FilterSelection): void {
+/** One `filters_clear` for the clear button, otherwise a `filter_change` per option; a new radius as `locality_change`. */
+export function trackFilterChanges(before: FilterSelection, after: FilterSelection, cleared = false): void {
   const changes = filterChanges(before, after);
-  const emptied = changes.length > 1 && changes.every(({ action }) => action === 'remove');
-  if (emptied) track('filters_clear', {});
-  else changes.forEach((change) => track('filter_change', change));
+  if (cleared) {
+    if (changes.length > 0) track('filters_clear', {});
+  } else changes.forEach((change) => track('filter_change', change));
   const radius = after[RADIUS_PARAM]?.[0];
   if (radius !== undefined && radius !== before[RADIUS_PARAM]?.[0]) track('locality_change', { radius_km: Number(radius), method: 'radius' });
 }

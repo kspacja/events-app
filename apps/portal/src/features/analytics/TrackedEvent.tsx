@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import type { EventParams } from './eventParams';
-import type { EventSource } from './events';
+import type { EventEvents, EventSource } from './events';
 import { trackEvent } from './track';
 
 interface TrackedEventValue {
@@ -17,11 +17,19 @@ export function TrackedEvent({ params, source, children }: TrackedEventValue & {
   return <TrackedEventContext value={{ params, source }}>{children}</TrackedEventContext>;
 }
 
-export function useTrackedEvent(): TrackedEventValue | null {
-  return useContext(TrackedEventContext);
+type SourcedEvent = { [Name in keyof EventEvents]: EventEvents[Name] extends { source: EventSource } ? Name : never }[keyof EventEvents];
+type Extra<Name extends SourcedEvent> = Omit<EventEvents[Name], 'source'>;
+
+/** Sends an event about the surrounding `TrackedEvent` from where it sits; outside one, nothing. */
+export function useTrackEvent() {
+  const tracked = useContext(TrackedEventContext);
+  return <Name extends SourcedEvent>(name: Name, ...[extra]: keyof Extra<Name> extends never ? [] : [Extra<Name>]) => {
+    if (!tracked) return;
+    trackEvent<SourcedEvent>(name, tracked.params, { ...extra, source: tracked.source } as EventEvents[Name]);
+  };
 }
 
-/** `event_page_open` once per event page; a journey from the month carries on, a link starts one. */
+/** `event_page_open` once per event page; a journey handed over from the month carries on, a link starts one. */
 export function TrackEventPageOpen({ params }: { readonly params: EventParams }) {
   const eventId = params.event_id;
   useEffect(() => {

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import type { SiteEvents } from '@/features/analytics/events';
 import { track } from '@/features/analytics/track';
 import { ChevronIcon } from './icons';
 import styles from './EventPage.module.css';
@@ -9,7 +10,7 @@ interface FoldProps {
   readonly icon: ReactNode;
   readonly title: string;
   /** Its name in analytics, sent when it opens. */
-  readonly name: 'practical' | 'accessibility' | 'faq';
+  readonly name: SiteEvents['fold_open']['fold'];
   readonly children: ReactNode;
 }
 

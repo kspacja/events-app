@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { markDemoLogin } from '@/features/analytics/loginMethod';
 import { track } from '@/features/analytics/track';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { signInLinkHref } from '../paths';
@@ -25,6 +26,7 @@ function DemoInbox({ email, onLeave }: Omit<CheckInboxProps, 'onOtherEmail'>) {
   function createAndSignIn() {
     const { token: created } = changeTeacherData((current) => register(current, { name: email.split('@')[0], email }, browserClock));
     track('sign_up', { method: 'demo' });
+    markDemoLogin();
     onLeave?.();
     if (created) router.push(signInLinkHref(created));
   }
@@ -39,7 +41,14 @@ function DemoInbox({ email, onLeave }: Omit<CheckInboxProps, 'onOtherEmail'>) {
     <aside className={styles.demo} aria-label={LABELS.demoTitle}>
       <p className={styles.demoTitle}>{LABELS.demoTitle}</p>
       {token ? (
-        <Link href={signInLinkHref(token)} className={styles.primary} onClick={onLeave}>
+        <Link
+          href={signInLinkHref(token)}
+          className={styles.primary}
+          onClick={() => {
+            markDemoLogin();
+            onLeave?.();
+          }}
+        >
           {LABELS.demoLink}
         </Link>
       ) : (

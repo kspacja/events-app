@@ -1,8 +1,7 @@
 'use client';
 
-import { savedEventParams } from '@/features/analytics/eventParams';
-import { track, trackEvent } from '@/features/analytics/track';
-import { useTrackedEvent } from '@/features/analytics/TrackedEvent';
+import { track } from '@/features/analytics/track';
+import { useTrackEvent } from '@/features/analytics/TrackedEvent';
 import { openSignIn } from '@/features/teacher/openSignIn';
 import { isSaved, toggleSaved } from '@/features/teacher/teacherData';
 import { browserClock, updateTeacherData, useTeacher } from '@/features/teacher/teacherStore';
@@ -22,7 +21,7 @@ interface SaveButtonProps {
 export function SaveButton({ eventId, title, className = styles.save, labelClassName }: SaveButtonProps) {
   const teacher = useTeacher();
   const saved = isSaved(teacher ?? null, eventId);
-  const tracked = useTrackedEvent();
+  const trackEvent = useTrackEvent();
 
   function toggle() {
     if (teacher === undefined) return;
@@ -31,9 +30,7 @@ export function SaveButton({ eventId, title, className = styles.save, labelClass
       openSignIn();
       return;
     }
-    trackEvent(saved ? 'unsave_event' : 'save_event', tracked?.params ?? savedEventParams(eventId, title), {
-      source: tracked?.source ?? 'dashboard',
-    });
+    trackEvent(saved ? 'unsave_event' : 'save_event');
     updateTeacherData((data) => toggleSaved(data, { eventId, title }, browserClock));
   }
 

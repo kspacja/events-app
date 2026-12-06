@@ -50,7 +50,8 @@ Administracja → Definicje niestandardowe → Utwórz wymiar niestandardowy. Na
 | `action` | Filtr: akcja |
 | `method` | Metoda |
 | `reason` | Powód logowania |
-| `kind` | Rodzaj |
+| `kind` | Rodzaj (podpowiedź w wyszukiwarce albo powiadomienie; czytaj razem z nazwą zdarzenia) |
+| `place` | Mapa: gdzie otwarta |
 | `fold` | Sekcja strony |
 | `fields_changed` | Profil: zmienione pola |
 | `search_term` | Fraza wyszukiwania |
@@ -73,8 +74,11 @@ Administracja → Definicje niestandardowe → Utwórz wymiar niestandardowy. Na
 | `message_length` | Długość wiadomości |
 | `hidden_count` | Ukryte w dniu |
 | `radius_km` | Zasięg (km; −1 = cała Polska) |
+| `photo_index` | Galeria: numer zdjęcia |
+| `unread` | Rozmowa: nieprzeczytane |
+| `count` | Powiadomienia: nieprzeczytane |
 
-To 23 wymiary zdarzeń z 50 i 3 z 25 dla użytkownika w wersji darmowej.
+To 24 wymiary zdarzeń z 50, 3 z 25 dla użytkownika i 9 danych z 50 w wersji darmowej.
 
 ## 4. Zdarzenia kluczowe
 

@@ -47,6 +47,6 @@ export interface EventEvents {
   save_event: { source: EventSource };
   unsave_event: { source: EventSource };
   contact_click: { source: EventSource };
-  message_sent: { message_length: number };
+  message_sent: { message_length: number; source: EventSource };
   saved_event_open: Record<string, never>;
 }

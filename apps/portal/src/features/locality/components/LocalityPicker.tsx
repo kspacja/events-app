@@ -9,13 +9,14 @@ import {
   type Locality,
 } from '@events/contract/localities';
 import { TopProgress } from '@/components/TopProgress';
+import type { SiteEvents } from '@/features/analytics/events';
+import { track } from '@/features/analytics/track';
 import { filtersQuery, parseFilters, placeOf, withPlace } from '@/features/schools/schoolFilters';
 import { guessedLabel, hintsTotalLabel, kindLabel, LOCALITY_LABELS, radiusLabel, radiusOptionLabel, whereLabel } from '../labels';
 import { useLocality } from '../LocalityContext';
 import { DEFAULT_RADIUS_KM, RADII_KM, type Place } from '../place';
 import { guessedLocality, rememberPlace } from '../placeCookies';
 import styles from './LocalityPicker.module.css';
-import { track } from '@/features/analytics/track';
 
 const SEARCH_DELAY_MS = 150;
 // The dropdown's width in CSS and the screen edge it keeps clear of
@@ -145,7 +146,7 @@ export function LocalityPicker({ hrefFor, align = 'start' }: LocalityPickerProps
     dialogRef.current?.close();
   }
 
-  function go(next: Place | null, { keepOpen = false } = {}, method: 'search' | 'geolocation' | 'radius' = 'search') {
+  function go(next: Place | null, { keepOpen = false } = {}, method: SiteEvents['locality_change']['method'] = 'search') {
     // -1: the whole of Poland
     track('locality_change', { radius_km: next?.radiusKm ?? -1, method });
     // Before navigating: with no place in the URL the proxy reads it to keep all of Poland

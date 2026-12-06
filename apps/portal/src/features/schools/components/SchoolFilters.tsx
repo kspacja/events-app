@@ -35,8 +35,8 @@ function useFilterNavigation() {
   const selection = parseFilters(new URLSearchParams(useSearchParams()));
   const [pending, startTransition] = useTransition();
 
-  function apply(next: FilterSelection) {
-    trackFilterChanges(selection, next);
+  function apply(next: FilterSelection, cleared = false) {
+    trackFilterChanges(selection, next, cleared);
     startTransition(() => router.replace(`${pathname}${filtersQuery(next)}`, { scroll: false }));
   }
 
@@ -216,7 +216,7 @@ export function SchoolFilters({ placement, layout = 'inline' }: SchoolFiltersPro
   if (filters.length === 0) return null;
   const clearable = hasOwn(selection, placement);
   const clear = (
-    <button type="button" className={styles.clear} onClick={() => apply(withoutPlacement(selection, placement))}>
+    <button type="button" className={styles.clear} onClick={() => apply(withoutPlacement(selection, placement), true)}>
       {FILTER_LABELS.clear}
     </button>
   );

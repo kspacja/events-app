@@ -4,9 +4,10 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { startClarity, tagClarity } from './clarity';
 import { saveConsent, useConsent } from './consent';
-import { sendToGa, startGtag } from './gtag';
+import { startGtag } from './gtag';
 import { CONSENT_LABELS as LABELS } from './labels';
 import { readTestParams } from './testParams';
+import { trackPageView } from './track';
 import styles from './ConsentBar.module.css';
 
 export interface GaSettings {
@@ -52,10 +53,12 @@ export function ConsentBar({ clarityProjectId, ga }: ConsentBarProps) {
     }
   }, [consent, clarityProjectId, ga]);
 
+  // The id, not the settings object: a refreshed layout hands over a new object for the same page
+  const measurementId = ga?.measurementId;
   useEffect(() => {
-    if (consent !== 'granted' || !ga) return;
-    sendToGa('page_view', { page_location: window.location.href, page_title: document.title });
-  }, [consent, ga, pathname]);
+    if (consent !== 'granted' || !measurementId) return;
+    trackPageView();
+  }, [consent, measurementId, pathname]);
 
   if (consent !== 'unknown') return null;
 

@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type { OccurrenceListing } from '@events/contract/listing';
 import { eventParamsOf } from './eventParams';
-import { trackEvent } from './track';
+import { currentPageView, trackEvent } from './track';
 
 // Long enough to skip a pointer just passing over the bar on its way elsewhere
 export const HOVER_DELAY_MS = 600;
 
-// One hover per event per page: a second look at the same bar adds nothing
+// One hover per event per page view: a second look at the same bar adds nothing
 const hovered = new Set<string>();
 
 /** `event_hover` after the pointer rests on the bar; `null` (a past event, no tile) tracks nothing. */
@@ -22,10 +22,9 @@ export function useHoverTracking(listing: OccurrenceListing | null) {
       if (!listing) return;
       stop();
       timer.current = setTimeout(() => {
-        const key = `${window.location.pathname}|${listing.event.id}`;
+        const key = `${currentPageView()}|${listing.event.id}`;
         if (hovered.has(key)) return;
-        hovered.add(key);
-        trackEvent('event_hover', eventParamsOf(listing), {});
+        if (trackEvent('event_hover', eventParamsOf(listing), {}, 'bar')) hovered.add(key);
       }, HOVER_DELAY_MS);
     },
     stop,
