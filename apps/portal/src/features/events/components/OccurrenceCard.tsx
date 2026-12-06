@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { formatLocalTime } from '@/lib/format';
@@ -17,9 +18,14 @@ interface OccurrenceCardProps {
   readonly onSelect?: () => void;
   /** Off where no map listens, e.g. the event page's similar events. */
   readonly showOnMap?: boolean;
+  /** A save button over the photo, above the card's own button. */
+  readonly save?: ReactNode;
 }
 
-export function OccurrenceCard({ listing, muted = false, variant = 'strip', onSelect, showOnMap = true }: OccurrenceCardProps) {
+/** The round heart for the `save` slot. */
+export const CARD_SAVE_BUTTON_CLASS = styles.saveButton;
+
+export function OccurrenceCard({ listing, muted = false, variant = 'strip', onSelect, showOnMap = true, save }: OccurrenceCardProps) {
   const { occurrenceId, startsAt, event, venue, price } = listing;
   // Schools filter by price, so their cards say when an event costs nothing
   const free = event.forSchools && price?.kind === 'free';
@@ -47,6 +53,7 @@ export function OccurrenceCard({ listing, muted = false, variant = 'strip', onSe
           />
         ) : null}
         {showOnMap ? <ShowOnMapButton occurrenceId={occurrenceId} title={title} /> : null}
+        {save ? <div className={styles.saveSlot}>{save}</div> : null}
       </div>
       <p className={styles.meta}>
         {formatLocalTime(startsAt)} · {main.label}

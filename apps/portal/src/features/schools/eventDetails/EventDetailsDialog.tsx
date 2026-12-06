@@ -15,6 +15,7 @@ import { hasStarted } from '../hasStarted';
 import { eventFacts, formatPrice } from './eventFacts';
 import { eventParamsOf } from '@/features/analytics/eventParams';
 import { trackEvent } from '@/features/analytics/track';
+import { TrackedEvent } from '@/features/analytics/TrackedEvent';
 import { closeEventDetails, dropEventParam, EVENT_PARAM, takeOpeningSource } from './eventParam';
 import { EVENT_DETAILS_LABELS as LABELS } from './labels';
 import styles from './EventDetailsDialog.module.css';
@@ -141,10 +142,10 @@ export function EventDetailsDialog({ listings, now }: { readonly listings: reado
           {past ? (
             <p className={styles.past}>{LABELS.past}</p>
           ) : (
-            <>
+            <TrackedEvent params={eventParamsOf(listing)} source="dialog">
               <SaveButton eventId={event.id} title={event.title} className={styles.save} labelClassName={styles.saveLabel} />
               <ContactButton listing={listing} className={styles.contact} label={LABELS.contact} />
-            </>
+            </TrackedEvent>
           )}
         </footer>
       </article>

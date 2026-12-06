@@ -4,7 +4,10 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
 import type { CalendarDay } from '@events/time';
 import { dayNoteOn } from '@events/time/holidays';
 import type { OccurrenceId, OccurrenceListing } from '@events/contract/listing';
-import { OccurrenceCard } from '@/features/events/components/OccurrenceCard';
+import { CARD_SAVE_BUTTON_CLASS, OccurrenceCard } from '@/features/events/components/OccurrenceCard';
+import { SaveButton } from '@/features/eventPage/components/SaveButton';
+import { eventParamsOf } from '@/features/analytics/eventParams';
+import { TrackedEvent } from '@/features/analytics/TrackedEvent';
 import { track } from '@/features/analytics/track';
 import { useHoverTracking } from '@/features/analytics/useHoverTracking';
 import { UI_LABELS } from '@/features/events/labels';
@@ -121,7 +124,16 @@ function MonthBar({ listing, alignEnd, upward, past }: MonthBarProps) {
       </button>
       {past ? null : (
         <div id={tileId} className={styles.tile}>
-          <OccurrenceCard listing={listing} variant="popup" onSelect={() => openEventDetails(listing.occurrenceId, 'frame')} />
+          <OccurrenceCard
+            listing={listing}
+            variant="popup"
+            onSelect={() => openEventDetails(listing.occurrenceId, 'frame')}
+            save={
+              <TrackedEvent params={eventParamsOf(listing)} source="frame">
+                <SaveButton eventId={listing.event.id} title={listing.event.title} className={CARD_SAVE_BUTTON_CLASS} labelClassName="visually-hidden" />
+              </TrackedEvent>
+            }
+          />
         </div>
       )}
     </li>

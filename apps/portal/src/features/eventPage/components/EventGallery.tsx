@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { EventPageDetails } from '@events/contract/event-page';
 import { EVENT_PAGE_LABELS as LABELS } from '../labels';
 import styles from './EventGallery.module.css';
+import { track } from '@/features/analytics/track';
 
 interface EventGalleryProps {
   readonly photos: readonly string[];
@@ -42,7 +43,10 @@ export function EventGallery({ photos, video, past }: EventGalleryProps) {
                 className={styles.thumb}
                 aria-pressed={index === current}
                 aria-label={LABELS.showPhoto(index + 1)}
-                onClick={() => setCurrent(index)}
+                onClick={() => {
+                  track('gallery_open', { photo_index: index });
+                  setCurrent(index);
+                }}
               >
                 {/* Eager: the first shares the main photo's address, which Next would flag as a lazy LCP */}
                 <Image src={photo} alt="" fill unoptimized sizes="120px" className={styles.image} loading="eager" />
@@ -51,7 +55,11 @@ export function EventGallery({ photos, video, past }: EventGalleryProps) {
           ))}
           {video ? (
             <li>
-              <button type="button" className={styles.thumb} aria-label={LABELS.playVideo(video.title)} onClick={() => videoRef.current?.showModal()}>
+              <button type="button" className={styles.thumb} aria-label={LABELS.playVideo(video.title)} onClick={() => {
+                  track('video_open', {});
+                  videoRef.current?.showModal();
+                }}
+              >
                 <Image src={video.posterUrl} alt="" fill unoptimized sizes="120px" className={styles.image} />
                 <span className={styles.play}>
                   <PlayIcon />

@@ -1,6 +1,8 @@
 'use client';
 
 import { useId } from 'react';
+import { trackEvent } from '@/features/analytics/track';
+import { useTrackedEvent } from '@/features/analytics/TrackedEvent';
 import { addressLine } from '@/features/teacher/profile';
 import { useTeacher } from '@/features/teacher/teacherStore';
 import { directionsHref } from '../directions';
@@ -13,6 +15,7 @@ export function DirectionsLink({ lat, lng }: { readonly lat: number; readonly ln
   const hintId = useId();
   const teacher = useTeacher();
   const origin = teacher ? addressLine(teacher.profile) : null;
+  const tracked = useTrackedEvent();
   return (
     <div className={styles.directionsBox}>
       <a
@@ -21,6 +24,7 @@ export function DirectionsLink({ lat, lng }: { readonly lat: number; readonly ln
         rel="noopener noreferrer"
         className={styles.directions}
         aria-describedby={hintId}
+        onClick={() => tracked && trackEvent('directions_click', tracked.params, { source: tracked.source })}
       >
         {origin ? LABELS.directionsFromAddress : LABELS.directions}
         <ExternalIcon />

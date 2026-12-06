@@ -17,6 +17,7 @@
 - Właściwości użytkownika: `signed_in`, `catalog_version`, `test_participant` (z `?uczestnik=`), `traffic_type=internal` (z `?wewnetrzny=1`); `?ga_debug=1` włącza DebugView.
 - Prywatność: bez e-maili, nazw, treści wiadomości, adresów i `user_id`. W `search_term` ciągi jak e-mail albo telefon zastępujemy `[usunięte]`; z wiadomości tylko długość, z profilu tylko nazwy zmienionych pól. Google Signals i personalizacja reklam wyłączone.
 - Zapis Wydarzenia także w kafelku po najechaniu na pasek („frame”), tym samym `SaveButton` co w oknie.
+- Zmiany przy implementacji (2026-12-06): mapa Miejsca i linie komunikacji na stronie Wydarzenia nie mają kliknięcia „otwórz”, więc zamiast `venue_map_open`, `transit_lines_open` i `faq_open` jest `fold_open` (sekcje zwijane: praktyczne, dostępność, FAQ); klik w podobne Wydarzenie to `event_details_open` ze `source: similar`; doszły `event_page_open` i `video_open`.
 - Logowanie na mockach: okno pokazuje ten sam przycisk demo co przy rejestracji („Otwórz link z e-maila”); nieznany adres zakłada konto z nazwą z części przed `@`.
 
 ## Zdarzenia
@@ -30,12 +31,12 @@
 | Filtry | `filter_change` | `filter`, `value`, `action` |
 | | `filters_clear` | — |
 | | `locality_change` | `radius_km`, `method` |
-| Okno Wydarzenia | `event_details_open` | `source`: `bar` / `frame` / `drawer` / `map` / `search` |
+| Okno Wydarzenia | `event_details_open` | `source`: `bar` / `frame` / `drawer` / `search` / `similar` / `organizer_page` / `link` |
 | | `learn_more_click`, `directions_click` | `source` |
-| Strona Wydarzenia | `gallery_open` | `photo_index` |
-| | `similar_event_click` | — |
-| | `venue_map_open`, `transit_lines_open` | — |
-| | `faq_open` | `question_index` |
+| Strona Wydarzenia | `event_page_open` | — (ścieżka z miesiąca trwa dalej, link zaczyna nową) |
+| | `gallery_open` | `photo_index` |
+| | `video_open` | — |
+| | `fold_open` | `fold`: `practical` / `accessibility` / `faq` |
 | Wyszukiwarka | `search` | `search_term`, `results_count` |
 | | `search_suggestion_click` | `kind` |
 | Konto | `sign_up` ★, `login`, `logout` | `method` |

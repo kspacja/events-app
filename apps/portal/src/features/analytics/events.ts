@@ -32,19 +32,18 @@ export interface SiteEvents {
   notification_click: { kind: string };
   profile_save: { fields_changed: string };
   account_delete: Record<string, never>;
-  venue_map_open: Record<string, never>;
-  transit_lines_open: Record<string, never>;
-  faq_open: { question_index: number };
+  fold_open: { fold: 'practical' | 'accessibility' | 'faq' };
   gallery_open: { photo_index: number };
+  video_open: Record<string, never>;
 }
 
 /** Events about one event: they carry its parameters and journey, plus these. */
 export interface EventEvents {
   event_hover: Record<string, never>;
+  event_page_open: Record<string, never>;
   event_details_open: { source: EventSource };
   learn_more_click: { source: EventSource };
   directions_click: { source: EventSource };
-  similar_event_click: Record<string, never>;
   save_event: { source: EventSource };
   unsave_event: { source: EventSource };
   contact_click: { source: EventSource };

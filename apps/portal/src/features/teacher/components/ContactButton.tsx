@@ -4,6 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { OccurrenceListing } from '@events/contract/listing';
+import { eventParamsOf } from '@/features/analytics/eventParams';
+import { track, trackEvent } from '@/features/analytics/track';
+import { useTrackedEvent } from '@/features/analytics/TrackedEvent';
 import { formatDayTime } from '@/lib/format';
 import { readMessage } from '../forms';
 import { TEACHER_LABELS as LABELS } from '../labels';
@@ -30,10 +33,13 @@ export function ContactButton({ listing, className, label }: { readonly listing:
   const [error, setError] = useState<string>();
   const organizer = organizerOf(listing);
   const { event, startsAt } = listing;
+  const source = useTrackedEvent()?.source ?? 'dialog';
 
   function open() {
     if (teacher === undefined) return;
+    trackEvent('contact_click', eventParamsOf(listing), { source });
     if (!teacher) {
+      track('auth_dialog_open', { reason: 'contact' });
       openSignIn();
       return;
     }
@@ -54,6 +60,7 @@ export function ContactButton({ listing, className, label }: { readonly listing:
       if (existing) return { data: sendMessage(data, existing.id, message.text, browserClock, listing), id: existing.id };
       return startConversation(data, { listing, organizer }, message.text, browserClock);
     });
+    trackEvent('message_sent', eventParamsOf(listing), { message_length: message.text.length }, source);
     ref.current?.close();
     router.push(conversationHref(id));
   }

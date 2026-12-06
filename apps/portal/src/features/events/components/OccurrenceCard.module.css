@@ -161,3 +161,35 @@
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
+
+/* Top right of the photo, opposite the map pin */
+.saveSlot {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 2;
+}
+
+.saveButton {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+  cursor: pointer;
+}
+
+.saveButton:hover,
+.saveButton[aria-pressed='true'] {
+  color: var(--color-accent-strong);
+}
+
+.saveButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
