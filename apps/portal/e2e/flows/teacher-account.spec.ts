@@ -52,13 +52,17 @@ test.describe('Konto nauczyciela', () => {
     await expect(page).toHaveURL(/\/konto$/);
   });
 
-  test('nieznany adres nie dostaje linku, zużyty link już nie działa, a konto bez sesji prowadzi do logowania', async ({ page }) => {
+  test('nieznany adres zakłada konto przyciskiem demo, zużyty link już nie działa, a konto bez sesji prowadzi do logowania', async ({ page }) => {
     await page.goto(MONTH_URL);
     await page.getByRole('button', { name: 'Zaloguj się' }).click();
     const dialog = page.getByRole('dialog', { name: 'Zaloguj się' });
     await dialog.getByLabel('E-mail').fill('nikt@szkola.example.pl');
     await dialog.getByRole('button', { name: 'Wyślij link do logowania' }).click();
-    await expect(page.getByText('Nie ma konta z tym adresem, więc nic nie wysłaliśmy.')).toBeVisible();
+    await expect(page.getByText('Nie ma konta z tym adresem. Na wersji demo założymy je po kliknięciu.')).toBeVisible();
+    await page.getByRole('button', { name: 'Otwórz link z e-maila' }).click();
+    await expect(page).toHaveURL(/\/konto$/);
+    await expect(page.getByRole('heading', { name: 'nikt', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Wyloguj się' }).click();
 
     await page.goto('/logowanie/link?token=zuzyty');
     await expect(page.getByRole('heading', { name: 'Ten link już nie działa', level: 1 })).toBeVisible();
@@ -153,6 +157,6 @@ test.describe('Konto nauczyciela', () => {
     const signIn = page.getByRole('dialog', { name: 'Zaloguj się' });
     await signIn.getByLabel('E-mail').fill('sp5@szkola.example.pl');
     await signIn.getByRole('button', { name: 'Wyślij link do logowania' }).click();
-    await expect(page.getByText('Nie ma konta z tym adresem, więc nic nie wysłaliśmy.')).toBeVisible();
+    await expect(page.getByText('Nie ma konta z tym adresem. Na wersji demo założymy je po kliknięciu.')).toBeVisible();
   });
 });

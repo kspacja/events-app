@@ -9,6 +9,7 @@ import { ACCOUNT_PATH, SIGN_IN_PATH } from '../paths';
 import { consumeSignInLink, signedIn } from '../teacherData';
 import { browserClock, updateTeacherData, useTeacherData } from '../teacherStore';
 import styles from './Account.module.css';
+import { track } from '@/features/analytics/track';
 
 /** The page the e-mail link opens: signs in once, then goes to the account page. */
 export function SignInLink({ token }: { readonly token: string }) {
@@ -26,6 +27,7 @@ export function SignInLink({ token }: { readonly token: string }) {
   useEffect(() => {
     if (!teacher || left.current) return;
     left.current = true;
+    track('login', { method: 'email_link' });
     placeCalendarAtAddress(teacher);
     router.replace(ACCOUNT_PATH);
   }, [teacher, router]);

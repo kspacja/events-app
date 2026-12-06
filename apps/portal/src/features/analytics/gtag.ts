@@ -9,6 +9,9 @@ declare global {
 
 export type UserProperties = Readonly<Record<string, string>>;
 
+// Set before GA starts (e.g. signed in on the first render): handed over when it does
+let pending: Record<string, string> = {};
+
 export interface GtagOptions {
   readonly measurementId: string;
   /** Sent with every hit, e.g. `data_source`. */
@@ -32,7 +35,8 @@ export function startGtag({ measurementId, defaults, userProperties, debug, traf
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
   gtag('consent', 'update', { analytics_storage: 'granted' });
   gtag('js', new Date());
-  gtag('set', 'user_properties', userProperties);
+  gtag('set', 'user_properties', { ...pending, ...userProperties });
+  pending = {};
   gtag('config', measurementId, {
     send_page_view: false,
     allow_google_signals: false,
@@ -54,5 +58,6 @@ export function sendToGa(event: string, params: Readonly<Record<string, unknown>
 }
 
 export function setUserProperties(properties: UserProperties): void {
-  window.gtag?.('set', 'user_properties', properties);
+  if (window.gtag) window.gtag('set', 'user_properties', properties);
+  else pending = { ...pending, ...properties };
 }

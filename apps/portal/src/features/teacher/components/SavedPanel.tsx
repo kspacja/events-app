@@ -11,6 +11,8 @@ import { CALENDAR_PATH } from '@/features/schools/schoolsHref';
 import type { SavedState } from '../useSavedNow';
 import styles from './Dashboard.module.css';
 import account from './Account.module.css';
+import { trackEvent } from '@/features/analytics/track';
+import { savedEventParams } from '@/features/analytics/eventParams';
 
 function Content({ saved, today, now }: { readonly saved: SavedState; readonly today: CalendarDay; readonly now: number }) {
   if (saved.status === 'loading') {
@@ -39,7 +41,7 @@ function Content({ saved, today, now }: { readonly saved: SavedState; readonly t
       {upcoming.length > 0 ? (
         // The rows open the event details, which read the address
         <Suspense fallback={null}>
-          <ResultsList listings={upcoming} today={today} now={now} />
+          <ResultsList listings={upcoming} today={today} now={now} source="dashboard" />
         </Suspense>
       ) : null}
       {over.length > 0 ? (
@@ -48,7 +50,11 @@ function Content({ saved, today, now }: { readonly saved: SavedState; readonly t
           <ul className={styles.list}>
             {over.map(({ eventId, last }) => (
               <li key={eventId}>
-                <Link href={eventPageHref(eventId)} className={account.link}>
+                <Link
+                  href={eventPageHref(eventId)}
+                  className={account.link}
+                  onClick={() => trackEvent('saved_event_open', savedEventParams(eventId, last.event.title), {}, 'dashboard')}
+                >
                   {last.event.title}
                 </Link>
               </li>

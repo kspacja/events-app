@@ -10,6 +10,7 @@ import { markNotificationsRead } from '../teacherData';
 import { updateTeacherData } from '../teacherStore';
 import { conversationHref } from '../paths';
 import styles from './Dashboard.module.css';
+import { track } from '@/features/analytics/track';
 
 const SHOWN = 20;
 
@@ -70,6 +71,7 @@ export function NotificationsList({ notifications, titleId, onOpen }: Notificati
                 className={styles.item}
                 data-unread={item.read ? undefined : true}
                 onClick={() => {
+                  track('notification_click', { kind: item.kind });
                   read(item.id);
                   onOpen();
                 }}

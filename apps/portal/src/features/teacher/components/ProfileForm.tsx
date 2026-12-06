@@ -11,6 +11,7 @@ import { Field } from './Field';
 import { LocalityField, type ChosenLocality } from './LocalityField';
 import styles from './Account.module.css';
 import dashboard from './Dashboard.module.css';
+import { track } from '@/features/analytics/track';
 
 const nameSchema = registrationFormSchema.pick({ name: true });
 
@@ -36,6 +37,7 @@ function AccountData({ teacher }: { readonly teacher: TeacherAccount }) {
       return;
     }
     setErrors({});
+    track('profile_save', { fields_changed: parsed.data.name.trim() !== teacher.name ? 'name' : 'brak' });
     updateTeacherData((data) => updateProfile(data, { name: parsed.data.name, profile: teacher.profile }));
   }
 
@@ -70,7 +72,13 @@ function Place({ teacher }: { readonly teacher: TeacherAccount }) {
     const form = new FormData(submitted.currentTarget);
     const street = String(form.get('street') ?? '').trim();
     const address = street || locality ? { street, locality } : null;
-    updateTeacherData((data) => updateProfile(data, { name: teacher.name, profile: { address, lines: parseLines(String(form.get('lines') ?? '')) } }));
+    const lines = parseLines(String(form.get('lines') ?? ''));
+    const changed = [
+      ...(JSON.stringify(address) !== JSON.stringify(teacher.profile.address) ? ['address'] : []),
+      ...(JSON.stringify(lines) !== JSON.stringify(teacher.profile.lines) ? ['lines'] : []),
+    ];
+    track('profile_save', { fields_changed: changed.join(',') || 'brak' });
+    updateTeacherData((data) => updateProfile(data, { name: teacher.name, profile: { address, lines } }));
     const account = signedIn(readTeacherData());
     if (account) placeCalendarAtAddress(account);
     setSaved(true);
@@ -119,7 +127,10 @@ function DeleteAccount() {
           <button type="button" className={styles.secondary} onClick={() => ref.current?.close()}>
             {LABELS.cancel}
           </button>
-          <button type="button" className={styles.danger} onClick={() => updateTeacherData(deleteAccount)}>
+          <button type="button" className={styles.danger} onClick={() => {
+            track('account_delete', {});
+            updateTeacherData(deleteAccount);
+          }}>
             {LABELS.deleteConfirm}
           </button>
         </div>

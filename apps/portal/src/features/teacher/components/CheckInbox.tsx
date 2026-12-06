@@ -1,23 +1,34 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { track } from '@/features/analytics/track';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { signInLinkHref } from '../paths';
-import { normalEmail } from '../teacherData';
-import { useTeacherData } from '../teacherStore';
+import { normalEmail, register } from '../teacherData';
+import { browserClock, changeTeacherData, useTeacherData } from '../teacherStore';
 import styles from './Account.module.css';
 
 interface CheckInboxProps {
   readonly email: string;
   readonly onOtherEmail: () => void;
-  readonly onRegister: () => void;
   /** The demo link leaves the dialog behind. */
   readonly onLeave?: () => void;
 }
 
 /** Prototype: stands in for the e-mail, with the newest link for this address. */
-function DemoInbox({ email, onRegister, onLeave }: Omit<CheckInboxProps, 'onOtherEmail'>) {
+function DemoInbox({ email, onLeave }: Omit<CheckInboxProps, 'onOtherEmail'>) {
   const data = useTeacherData();
+  const router = useRouter();
+
+  // Demo only: an unknown address gets an account named after it, so a test can sign in without registering
+  function createAndSignIn() {
+    const { token: created } = changeTeacherData((current) => register(current, { name: email.split('@')[0], email }, browserClock));
+    track('sign_up', { method: 'demo' });
+    onLeave?.();
+    if (created) router.push(signInLinkHref(created));
+  }
+
   if (!data) return null;
   const key = normalEmail(email);
   const token = Object.entries(data.links)
@@ -34,8 +45,8 @@ function DemoInbox({ email, onRegister, onLeave }: Omit<CheckInboxProps, 'onOthe
       ) : (
         <>
           <p>{LABELS.demoNoAccount}</p>
-          <button type="button" className={styles.linkButton} onClick={onRegister}>
-            {LABELS.register}
+          <button type="button" className={styles.primary} onClick={createAndSignIn}>
+            {LABELS.demoLink}
           </button>
         </>
       )}
@@ -43,11 +54,11 @@ function DemoInbox({ email, onRegister, onLeave }: Omit<CheckInboxProps, 'onOthe
   );
 }
 
-export function CheckInbox({ email, onOtherEmail, onRegister, onLeave }: CheckInboxProps) {
+export function CheckInbox({ email, onOtherEmail, onLeave }: CheckInboxProps) {
   return (
     <>
       <p className={styles.lead}>{LABELS.checkInboxLead(email)}</p>
-      <DemoInbox email={email} onRegister={onRegister} onLeave={onLeave} />
+      <DemoInbox email={email} onLeave={onLeave} />
       <button type="button" className={styles.linkButton} onClick={onOtherEmail}>
         {LABELS.otherEmail}
       </button>

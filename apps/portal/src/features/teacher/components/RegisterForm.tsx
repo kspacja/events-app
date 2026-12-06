@@ -7,6 +7,7 @@ import { register } from '../teacherData';
 import { browserClock, changeTeacherData } from '../teacherStore';
 import { Field } from './Field';
 import styles from './Account.module.css';
+import { track } from '@/features/analytics/track';
 
 export function RegisterForm({ onSent, onSignIn }: { readonly onSent: (email: string) => void; readonly onSignIn: () => void }) {
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -20,6 +21,7 @@ export function RegisterForm({ onSent, onSignIn }: { readonly onSent: (email: st
       return;
     }
     changeTeacherData((data) => register(data, parsed.data, browserClock));
+    track('sign_up', { method: 'email_link' });
     onSent(parsed.data.email);
   }
 

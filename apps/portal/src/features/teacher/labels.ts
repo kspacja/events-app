@@ -20,7 +20,7 @@ export const TEACHER_LABELS = {
   otherEmail: 'Użyj innego adresu',
   demoTitle: 'Wersja demo',
   demoLink: 'Otwórz link z e-maila',
-  demoNoAccount: 'Nie ma konta z tym adresem, więc nic nie wysłaliśmy.',
+  demoNoAccount: 'Nie ma konta z tym adresem. Na wersji demo założymy je po kliknięciu.',
   signingIn: 'Logowanie…',
   badLinkTitle: 'Ten link już nie działa',
   badLinkLead: `Link do logowania działa raz i tylko przez ${SIGN_IN_LINK_TTL_MINUTES} minut. Poproś o nowy.`,

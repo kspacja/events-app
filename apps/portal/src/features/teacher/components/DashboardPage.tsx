@@ -14,6 +14,7 @@ import { ConversationsPanel } from './ConversationsPanel';
 import { SavedPanel } from './SavedPanel';
 import styles from './Account.module.css';
 import dashboard from './Dashboard.module.css';
+import { track } from '@/features/analytics/track';
 
 function Dashboard({ teacher, today, now }: { readonly teacher: TeacherAccount; readonly today: CalendarDay; readonly now: number }) {
   const saved = useSavedNow(teacher);
@@ -30,7 +31,10 @@ function Dashboard({ teacher, today, now }: { readonly teacher: TeacherAccount; 
             type="button"
             className={styles.secondary}
             // The gate leads back to the calendar
-            onClick={() => updateTeacherData(signOut)}
+            onClick={() => {
+              track('logout', {});
+              updateTeacherData(signOut);
+            }}
           >
             {LABELS.signOut}
           </button>

@@ -43,7 +43,6 @@ export function AuthPanel({ heading: Heading, titleId, onLeave }: AuthPanelProps
         <CheckInbox
           email={step.email}
           onOtherEmail={() => setStep({ kind: 'signIn', email: step.email })}
-          onRegister={() => setStep({ kind: 'register' })}
           onLeave={onLeave}
         />
       ) : null}

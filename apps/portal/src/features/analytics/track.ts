@@ -24,6 +24,5 @@ export function trackEvent<Name extends keyof EventEvents>(
 
 /** Signed in or out, so every later click can be split by it. */
 export function trackSignedIn(signedIn: boolean): void {
-  if (readConsent() !== 'granted') return;
   setUserProperties({ signed_in: signedIn ? 'tak' : 'nie' });
 }

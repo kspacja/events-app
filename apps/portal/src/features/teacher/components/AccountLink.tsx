@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { TEACHER_LABELS as LABELS } from '../labels';
 import { openSignIn } from '../openSignIn';
 import { ACCOUNT_PATH } from '../paths';
@@ -14,6 +14,7 @@ import { ClosableDialog } from './ClosableDialog';
 import { NotificationsList } from './NotificationsList';
 import styles from './AccountLink.module.css';
 import dashboard from './Dashboard.module.css';
+import { track, trackSignedIn } from '@/features/analytics/track';
 
 function PersonIcon() {
   return (
@@ -41,7 +42,11 @@ function Notifications() {
   const unread = notifications.filter(({ read }) => !read).length;
   return (
     <>
-      <button type="button" className={styles.bell} onClick={() => ref.current?.showModal()}>
+      <button type="button" className={styles.bell} onClick={() => {
+          track('notifications_open', { count: unread });
+          ref.current?.showModal();
+        }}
+      >
         <BellIcon />
         <span className="visually-hidden">{LABELS.openNotifications}</span>
         {unread > 0 ? (
@@ -82,12 +87,23 @@ function SignedIn({ teacher }: { readonly teacher: TeacherAccount }) {
 /** On the green bar: "Zaloguj się" opening the sign-in dialog, or the account icon with the notifications bell. */
 export function AccountLink() {
   const teacher = useTeacher();
+  // On every page's bar, so GA always knows whether the clicks come from a signed-in teacher
+  useEffect(() => {
+    if (teacher !== undefined) trackSignedIn(teacher !== null);
+  }, [teacher]);
   // Storage is unknown on the server: keep the place, show nothing yet
   if (teacher === undefined) return <span className={styles.placeholder} aria-hidden="true" />;
   if (teacher) return <SignedIn teacher={teacher} />;
   return (
     <>
-      <button type="button" className={styles.link} onClick={openSignIn}>
+      <button
+        type="button"
+        className={styles.link}
+        onClick={() => {
+          track('auth_dialog_open', { reason: 'bar' });
+          openSignIn();
+        }}
+      >
         <PersonIcon />
         <span className={styles.text}>{LABELS.signIn}</span>
       </button>

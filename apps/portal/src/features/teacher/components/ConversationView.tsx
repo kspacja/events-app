@@ -12,12 +12,19 @@ import { browserClock, updateTeacherData } from '../teacherStore';
 import { MessageField } from './MessageField';
 import styles from './Account.module.css';
 import view from './ConversationView.module.css';
+import { track, trackEvent } from '@/features/analytics/track';
+import { eventParamsOf } from '@/features/analytics/eventParams';
 
 /** One conversation: the occurrence it is about now, the messages oldest first and the reply box. */
 export function ConversationView({ conversation, today }: { readonly conversation: Conversation; readonly today: CalendarDay }) {
   const fieldId = useId();
   const [error, setError] = useState<string>();
   const unread = unreadCount(conversation);
+
+  useEffect(() => {
+    track('conversation_open', { unread });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversation.id]);
 
   // Opening the conversation reads it, the automatic answer to a reply too
   useEffect(() => {
@@ -34,6 +41,7 @@ export function ConversationView({ conversation, today }: { readonly conversatio
     }
     setError(undefined);
     updateTeacherData((data) => sendMessage(data, conversation.id, message.text, browserClock));
+    trackEvent('message_sent', eventParamsOf(conversation.listing), { message_length: message.text.length }, 'dashboard');
     form.reset();
   }
 
