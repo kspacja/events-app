@@ -22,6 +22,7 @@
 - Sprawdzenie na produkcji (2026-12-06): gtag nie przenosił parametrów z `config` (`data_source`, `debug_mode`, `traffic_type`) do zdarzeń, więc każde zdarzenie niesie je samo. Pomiar zaawansowany GA dokładał własny `page_view` na starcie, dlatego instrukcja każe wyłączyć wyświetlenia stron w całości.
 - Zdarzenia kluczowe (2026-12-06): `directions_click` zamiast `contact_click`; kontakt i tak kończy się kluczowym `message_sent`, a trasa liczy zamiar wyjścia także bez konta.
 - Logowanie na mockach: okno pokazuje ten sam przycisk demo co przy rejestracji („Otwórz link z e-maila”); nieznany adres zakłada konto z nazwą z części przed `@`.
+- Konto demo (2026-12-06): krok logowania i rejestracji ma od razu ramkę „Wersja demo” z „Wejdź na konto demo”; loguje bez e-maila na „Nauczyciel demo” (`demo@wydarzenia.test`), zakładane w przeglądarce przy pierwszym użyciu (`sign_up` i `login` z `method: demo`).
 
 ## Zdarzenia
 
