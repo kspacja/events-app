@@ -1,12 +1,22 @@
+import type { Page } from '@playwright/test';
 import { MONTH_URL } from '../support/clock';
 import { expect, test } from '../support/test';
+
+/** The trigger works once the page has hydrated, so click until the search opens. */
+async function openSearch(page: Page) {
+  const search = page.getByRole('dialog', { name: 'Wyszukiwarka' });
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Szukaj wydarzeń, organizatorów, miejsc' }).click();
+    await expect(search).toBeVisible({ timeout: 500 });
+  }).toPass();
+  return search;
+}
 
 test.describe('Wyszukiwarka', () => {
   test('podpowiada słowa kluczowe, Organizatorów i Miejsca; Enter pokazuje wyniki w okolicy', async ({ page }) => {
     await page.goto(MONTH_URL);
 
-    await page.getByRole('button', { name: 'Szukaj wydarzeń, organizatorów, miejsc' }).click();
-    const search = page.getByRole('dialog', { name: 'Wyszukiwarka' });
+    const search = await openSearch(page);
     await search.getByRole('combobox', { name: 'Czego szukasz?' }).fill('muzeum');
 
     await expect(search.getByRole('option', { name: /Szukaj „muzeum”.*w Twojej okolicy/ })).toBeVisible();
@@ -39,9 +49,7 @@ test.describe('Wyszukiwarka', () => {
   test('Esc zamyka wyszukiwarkę', async ({ page }) => {
     await page.goto(MONTH_URL);
 
-    await page.getByRole('button', { name: 'Szukaj wydarzeń, organizatorów, miejsc' }).click();
-    const search = page.getByRole('dialog', { name: 'Wyszukiwarka' });
-    await expect(search).toBeVisible();
+    const search = await openSearch(page);
     await page.keyboard.press('Escape');
     await expect(search).toBeHidden();
   });
