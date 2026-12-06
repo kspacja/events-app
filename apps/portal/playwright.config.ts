@@ -59,6 +59,8 @@ export default defineConfig({
       NEXT_DIST_DIR: '.next-e2e',
       API_MOCKING: 'enabled',
       EVENTS_API_URL: 'http://api.events.local',
+      // GA on, so the consent bar and its analytics can be tested; the tag itself never loads offline
+      GA_MEASUREMENT_ID: 'G-E2ETEST',
       E2E_NOW,
       NODE_OPTIONS: '--import ./e2e/support/freeze-time.mjs',
       // As on Vercel and in CI; a Mac in Warsaw would hide time zone bugs

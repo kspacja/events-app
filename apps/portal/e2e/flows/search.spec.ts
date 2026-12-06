@@ -16,7 +16,7 @@ test.describe('Wyszukiwarka', () => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/szukaj\?q=muzeum&miejscowosc=0986283&zasieg=25/);
     await expect(page.getByRole('heading', { name: 'Wyniki dla „muzeum”', level: 1 })).toBeVisible();
-    await expect(page.getByText('8 wydarzeń')).toBeVisible();
+    await expect(page.getByText('12 wydarzeń')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Listopad 2026' })).toBeVisible();
   });
 

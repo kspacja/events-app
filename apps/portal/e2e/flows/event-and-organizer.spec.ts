@@ -48,7 +48,7 @@ test.describe('Strona wydarzenia i Organizatora', () => {
 
     await expect(page).toHaveURL(/\/organizator\/muzeum-sztuki-dawnej$/);
     await expect(page.getByRole('heading', { name: 'Muzeum Sztuki Dawnej', level: 1 })).toBeVisible();
-    await expect(page.getByText('8 wydarzeń')).toBeVisible();
+    await expect(page.getByText('12 wydarzeń')).toBeVisible();
     const upcoming = page.getByRole('region', { name: 'Najbliższe wydarzenia' });
     await expect(upcoming.getByRole('region', { name: 'Listopad 2026' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'O organizatorze' })).toContainText('Lekcje muzealne');

@@ -16,10 +16,11 @@ export function trackEvent<Name extends keyof EventEvents>(
   event: EventParams,
   params: EventEvents[Name],
   // Where the journey starts if this is its first step; events with a `source` start it there
-  entry: EventSource = 'source' in params ? (params as { source: EventSource }).source : 'bar',
+  entry?: EventSource,
 ): void {
   if (readConsent() !== 'granted') return;
-  sendToGa(name, { ...event, ...nextJourneyStep(String(event.event_id), entry), ...params });
+  const source = (params as { source?: EventSource }).source;
+  sendToGa(name, { ...event, ...nextJourneyStep(String(event.event_id), entry ?? source ?? 'bar'), ...params });
 }
 
 /** Signed in or out, so every later click can be split by it. */

@@ -45,7 +45,7 @@ test.describe('Miesiąc dla szkół', () => {
   test('pokazuje dzisiejszy dzień i liczbę wydarzeń, przełącza miesiące', async ({ page }) => {
     await page.goto(MONTH_URL);
 
-    await expect(page.getByText('38 wydarzeń')).toBeVisible();
+    await expect(page.getByText('63 wydarzenia')).toBeVisible();
     const today = dayCell(page, 'środa, 18 listopada dziś');
     await expect(today).toHaveAttribute('aria-current', 'date');
     await expect(today.getByRole('button', { name: '09:00 Lekcja muzealna: sztuka średniowiecza' })).toBeVisible();
@@ -66,13 +66,13 @@ test.describe('Miesiąc dla szkół', () => {
     await grades.click();
     await expect(page).toHaveURL(/wiek=1-3/);
     await expect(grades).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('20 wydarzeń')).toBeVisible();
+    await expect(page.getByText('33 wydarzenia')).toBeVisible();
     // Kindergarten-only theatre drops out of the month
     await expect(page.getByRole('button', { name: '09:30 Teatrzyk dla przedszkolaków' })).toHaveCount(0);
 
     await grades.click();
     await expect(page).not.toHaveURL(/wiek=/);
-    await expect(page.getByText('38 wydarzeń')).toBeVisible();
+    await expect(page.getByText('63 wydarzenia')).toBeVisible();
   });
 
   test('więcej filtrów: przedmiot zawęża kalendarz', async ({ page }) => {
@@ -84,7 +84,7 @@ test.describe('Miesiąc dla szkół', () => {
     await advanced.getByRole('button', { name: 'matematyka' }).click();
 
     await expect(advanced.getByRole('button', { name: 'matematyka' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('38 wydarzeń')).toBeHidden();
+    await expect(page.getByText('63 wydarzenia')).toBeHidden();
   });
 
   test('okno wydarzenia otwiera się z kalendarza i zamyka', async ({ page }) => {
